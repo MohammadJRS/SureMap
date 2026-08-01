@@ -1,0 +1,5 @@
+SureMap-Aligner.o
+SureMap-Indexer.o
+tests/work/
+*.sam
+temp.ref*
