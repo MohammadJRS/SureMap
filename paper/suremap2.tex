@@ -342,8 +342,9 @@ least four of these positions, 14 carried all nine alternative alleles and none 
 two carried all nine reference alleles instead. The donor therefore carries both haplotypes. In the
 confirming 30$\times$ data the alternative haplotype is present but underrepresented: it accounts for
 about a fifth of the aligned reads rather than half, and depth dips to 23--27 at the cluster against
-35--45 in the surrounding sequence (Figure~\ref{figpileup}). The divergence also extends beyond the cluster: the alternative reads
-carry the nine substitutions exactly, together with further differences at least 30~bp upstream; other reads suggest the divergence continues over more than 150~bp. None
+35--45 in the surrounding sequence. The divergence also extends beyond the cluster: the alternative reads
+carry the nine substitutions exactly, together with further differences at least 30~bp upstream
+(Figure~\ref{figpileup}); other reads suggest the divergence continues over more than 150~bp. None
 of these flanking differences appears in the panel either. Most of the divergent haplotype's evidence is
 thus lost even at 150~bp, because the density of differences, not the read length alone, decides whether a
 read can be anchored. The clusters concentrate in known difficult
@@ -390,8 +391,8 @@ which is the depth dip of Figure~\ref{figlocus}.}\label{figpileup}
 We asked whether standard pipelines already know these variants by comparing every call with the donor's
 genotypes in the phased 1000 Genomes panel. Of the 601 clusters, 465 are fully present in the panel, 33
 partially, and \textbf{82 are absent entirely} (318 substitutions), although the independent reads confirm
-them. Of the remainder, seven are contradicted rather than absent: the panel types the donor as homozygous
-reference at positions where the independent reads confirm the alternative allele. The last fourteen could
+them. Of the remainder, seven are contradicted rather than absent: the panel types positions there in this donor,
+but never with the alternative allele that the independent reads confirm. The last fourteen could
 not be compared, eleven because they lie on the sex chromosomes, which were not part of the panel
 comparison, and three because their panel queries were incomplete. The validation itself is consistent: at normal depth, 99.7\% of the calls that the panel reports for
 this donor were confirmed in the independent reads. The 82 absent clusters are not simple sequence: the largest lie in tandemly repeated units tens of bases long, so at
@@ -425,15 +426,16 @@ panel may drop sites for other reasons.
 \caption{Evidence surviving standard alignment at the 318 substitution positions of the 82 panel-absent
 clusters. These variants are real---they confirmed in independent data---and SureMap~2's exact placement
 finds at least eight supporting reads at each (by the calling threshold). The other curves show how much
-of that evidence survives in well-mapped reads of the heuristic alignments: at most positions it falls
-below what a caller needs, which is consistent with their absence from the panel.}\label{figsupport}
+of that evidence survives in well-mapped reads of the heuristic alignments. At the eight-read level
+used for calling here, usable evidence survives at fewer than half of the positions for all three
+mappers, which is consistent with the absence of these clusters from the panel.}\label{figsupport}
 \end{figure}
 
 We therefore tested what modern heuristic mappers make of the same reads, by aligning all 6.8 million
 difficult reads with bwa-mem, minibwa and strobealign against the same complete reference. Bwa-mem is of
 particular interest, because pipelines of its era produced the panel. All three are fast because most of
-these reads defeat them: only 3--5\% were entirely unmapped, but 43--46\% of the alignments were clipped by
-at least ten bases and 1.4--2.7 million were reported at mapping quality below ten. The effect on evidence
+these reads defeat them: only 3--5\% were entirely unmapped, but nearly half of the alignments (45--47\%) were
+clipped by at least ten bases and 1.4--2.7 million were reported at mapping quality below ten. The effect on evidence
 is clear at the positions of the 82 panel-absent clusters. Counting only well-mapped reads (mapping quality
 at least 20), bwa-mem supports the alternative allele at a median of 7 reads per position and minibwa at 6,
 against 12 for SureMap~2: half of the usable evidence is lost, because clipped and low-confidence alignments
@@ -470,7 +472,8 @@ limit that sacrifices the lossless guarantee in the hardest cases. Validation of
 the same donor, so artefacts that misalign in both experiments cannot be excluded; the normal-depth and
 mapping-quality requirements are intended to remove most of them, and the clusters that remain are supported
 by reads that carry several alternative alleles on one molecule. Because the confirming data are themselves
-short reads placed by a heuristic pipeline, absence of confirmation is more informative than presence.
+short reads placed by a heuristic pipeline, confirmation is conservative: the alternative reads must
+survive the same alignment bottleneck that hid the variants in the first place.
 SureMap~2 does not use pairing, reports no clipped alignments, and derives mapping quality only from the
 number of best hits. Time rises steeply for large budgets in repeats, where many hits must be verified.
 \todo{repeat the speed comparison on a whole human genome and an x86 server, and add Yara and GEM3}
