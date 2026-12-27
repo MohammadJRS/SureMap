@@ -1,0 +1,8 @@
+new
+genome /Users/mohammadjavad/work/SureMap/bench/work/real/bwa_ref.fa
+load /Users/mohammadjavad/work/SureMap/bench/work/real/locus.bam
+snapshotDirectory /Users/mohammadjavad/work/SureMap/bench/work/igv_out
+goto chr1:36,319,700-36,320,150
+expand
+snapshot chr1_locus.png
+exit

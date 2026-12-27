@@ -379,13 +379,13 @@ its reads never align here.}\label{figlocus}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.86\textwidth]{pileup.pdf}
-\caption{The divergent haplotype on single molecules. Reads of the independent 30$\times$ data that span
-the cluster (shaded band) at mapping quality at least 20, one row each, sorted by their number of
-mismatches; coloured cells are mismatches against the reference (A green, C blue, G yellow, T red). Five
-reads carry the same coordinated differences at the cluster and upstream of it; the others match the
-reference throughout. The divergent haplotype is real, but only a minority of its reads ever align here,
-which is the depth dip of Figure~\ref{figlocus}.}\label{figpileup}
+\includegraphics[width=0.86\textwidth]{igv_locus.png}
+\caption{The same locus in the Integrative Genomics Viewer (chr1:36\,319\,700--36\,320\,150, so
+the cluster occupies the centre). Each grey bar is one read of the
+independent 30$\times$ data, mismatches against the reference are coloured, and the top track is the
+aligned depth. A minority of the reads carry dense, coordinated differences at the cluster and upstream
+of it while the rest match the reference throughout; the depth dip of Figure~\ref{figlocus} is visible
+in the coverage track. The divergent haplotype is real, but only a minority of its reads ever align here.}\label{figpileup}
 \end{figure}
 
 We asked whether standard pipelines already know these variants by comparing every call with the donor's
