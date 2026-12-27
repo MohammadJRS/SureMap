@@ -1,0 +1,30 @@
+Dear Editors,
+
+We submit "SureMap 2: fast lossless short-read mapping by absent-substring partitioning"
+for consideration as an Original Paper in Bioinformatics.
+
+Most short-read mappers are heuristic and do not guarantee that the reported location is
+the closest one. Lossless mappers give that guarantee, but at a cost that grows steeply
+with the edit budget. SureMap 2 reduces that cost with a simple idea: a read is cut
+greedily into substrings that are absent from the reference; each absent piece proves one
+edit, so their number bounds the edit distance from below, and in the common case only one
+rare remaining piece must be located and verified. On a 669 Mb human reference SureMap 2 is
+2.8-4.4 times as fast as Columba, the fastest lossless mapper we are aware of, on one
+thread (1.7-3.2 on eight threads), while returning identical best distances and locations
+for all 750,000 reads compared.
+
+The manuscript also reports a genome-wide experiment that we believe is unusual in its
+honesty. We re-analysed the data of the first SureMap study with validation in independent
+30x data of the same donor. Most of the rescued, validated divergence is already catalogued
+in the donor's phased 1000 Genomes panel; 82 validated clusters are not. A variant cluster
+reported in the 2017 study proved to be a mapping artefact of mitochondrial reads, and we
+withdraw it in print, showing why large edit budgets require a complete reference and
+independent validation.
+
+The software is open source (MIT licence) at https://github.com/MohammadJRS/SureMap.
+
+We declare no conflict of interest. [Authors: add suggested reviewers if the journal
+requests them.]
+
+Sincerely,
+[The authors]

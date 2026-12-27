@@ -1,0 +1,24 @@
+== minibwa global stats over the 6.8M difficult reads ==
+  mapped: 6455244
+  mapq30+: 4572978
+  mostly-endtoend: 3494600
+  clipped>=10: 2960644
+  mapq0: 797668
+  mapq1-9: 638536
+  mapq10-29: 446062
+  unmapped: 354251
+  secondary/supp: 192048
+
+== (panel status, minibwa allele support): count of positions ==
+   ('in_panel', 'alt>=3') 1137
+   ('not_in_panel', 'alt>=3') 245
+   ('mixed', 'alt>=3') 218
+   ('not_in_panel', 'no-coverage') 38
+   ('not_in_panel', 'alt1-2') 32
+   ('mixed', 'no-coverage') 25
+   ('mixed', 'alt1-2') 9
+   ('in_panel', 'alt1-2') 7
+   ('not_in_panel', 'covered-no-alt') 3
+   ('in_panel', 'no-coverage') 2
+
+done

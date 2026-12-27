@@ -1,0 +1,141 @@
+parts 6
+indexed 669129375 bases in 3 sequences
+index loaded in 1.97428 s
+mapped 25366651 of 114897814 reads in 808.473 s (7.03645 us/read); per read: 8.14038 lookups, 78.7423 candidates, 0.51864 rounds
+records 114897814, passed on 67959141, junk 21572022
+Sun Dec 27 15:16:34 +0330 2026
+indexed 538814382 bases in 3 sequences
+index loaded in 1.47889 s
+mapped 13908914 of 67959141 reads in 119.999 s (1.76575 us/read); per read: 7.93398 lookups, 30.4083 candidates, 0.43802 rounds
+records 67959141, passed on 54050227, junk 0
+Sun Dec 27 15:19:04 +0330 2026
+indexed 558791779 bases in 4 sequences
+index loaded in 1.17758 s
+mapped 14961079 of 54050227 reads in 97.6211 s (1.80612 us/read); per read: 7.59475 lookups, 34.4385 candidates, 0.534072 rounds
+records 54050227, passed on 39089148, junk 0
+Sun Dec 27 15:21:10 +0330 2026
+indexed 538814109 bases in 5 sequences
+index loaded in 1.3124 s
+mapped 15854897 of 39089148 reads in 64.3523 s (1.64629 us/read); per read: 6.73757 lookups, 28.0644 candidates, 0.63081 rounds
+records 39089148, passed on 23234251, junk 0
+Sun Dec 27 15:22:42 +0330 2026
+indexed 594529986 bases in 8 sequences
+index loaded in 1.40844 s
+mapped 19135461 of 23234251 reads in 37.6869 s (1.62204 us/read); per read: 4.66201 lookups, 32.9216 candidates, 1.12701 rounds
+records 23234251, passed on 4098790, junk 0
+Sun Dec 27 15:23:49 +0330 2026
+indexed 40589342 bases in 2557 sequences
+index loaded in 0.0494586 s
+mapped 469711 of 4098790 reads in 5.78669 s (1.4118 us/read); per read: 9.52257 lookups, 25.3666 candidates, 0.585302 rounds
+records 4098790, passed on 3629079, junk 0
+Sun Dec 27 15:23:57 +0330 2026
+index loaded in 1.6107 s
+mapped 25693494 of 114897814 reads in 785.087 s (6.83292 us/read); per read: 8.10311 lookups, 88.5018 candidates, 0.512631 rounds
+records 114897814, passed on 69809519, junk 19394801
+Sun Dec 27 15:37:03 +0330 2026
+index loaded in 1.34627 s
+mapped 14400552 of 69809519 reads in 119.996 s (1.71891 us/read); per read: 7.92241 lookups, 31.8158 candidates, 0.438013 rounds
+records 69809519, passed on 55408967, junk 0
+Sun Dec 27 15:39:06 +0330 2026
+index loaded in 1.08754 s
+mapped 15494889 of 55408967 reads in 137.175 s (2.47567 us/read); per read: 7.55997 lookups, 35.8338 candidates, 0.530496 rounds
+records 55408967, passed on 39914078, junk 0
+Sun Dec 27 15:41:25 +0330 2026
+index loaded in 1.28844 s
+mapped 16409904 of 39914078 reads in 74.1068 s (1.85666 us/read); per read: 6.66324 lookups, 29.068 candidates, 0.623962 rounds
+records 39914078, passed on 23504174, junk 0
+Sun Dec 27 15:42:41 +0330 2026
+index loaded in 1.32739 s
+mapped 19838302 of 23504174 reads in 44.24 s (1.88222 us/read); per read: 4.41353 lookups, 32.5799 candidates, 1.10917 rounds
+records 23504174, passed on 3665872, junk 0
+Sun Dec 27 15:43:28 +0330 2026
+index loaded in 0.0596238 s
+mapped 485456 of 3665872 reads in 4.9859 s (1.36009 us/read); per read: 9.70961 lookups, 29.4659 candidates, 0.659962 rounds
+records 3665872, passed on 3180416, junk 0
+Sun Dec 27 15:43:33 +0330 2026
+difficult reads: 6809495
+index loaded in 2.27718 s
+mapped 2039058 of 6809495 reads in 644.396 s (94.632 us/read); per read: 86.3274 lookups, 520.834 candidates, 5.37927 rounds
+Sun Dec 27 15:54:51 +0330 2026
+index loaded in 1.16177 s
+mapped 1716453 of 6809495 reads in 602.493 s (88.4783 us/read); per read: 86.5158 lookups, 630.189 candidates, 5.49388 rounds
+Sun Dec 27 16:04:55 +0330 2026
+index loaded in 1.67414 s
+mapped 1927291 of 6809495 reads in 685.947 s (100.734 us/read); per read: 86.3149 lookups, 574.168 candidates, 5.46131 rounds
+Sun Dec 27 16:16:23 +0330 2026
+index loaded in 1.63145 s
+mapped 1637863 of 6809495 reads in 719.799 s (105.705 us/read); per read: 85.9187 lookups, 613.733 candidates, 5.52728 rounds
+Sun Dec 27 16:28:25 +0330 2026
+index loaded in 1.79312 s
+mapped 2421272 of 6809495 reads in 676.835 s (99.3957 us/read); per read: 86.2007 lookups, 494.485 candidates, 5.2998 rounds
+Sun Dec 27 16:39:43 +0330 2026
+index loaded in 0.0625312 s
+mapped 1237662 of 6809495 reads in 584.177 s (85.7886 us/read); per read: 87.3532 lookups, 884.921 candidates, 6.51493 rounds
+Sun Dec 27 16:49:28 +0330 2026
+difficult reads with a location: 6219140
+uniquely placed (margin > 2 edits): 4664108  after removing duplicates: 4554342
+substitution calls: 19145 in clusters: 12327
+OSError: [Errno 29] Closing failed: Illegal seek: 'https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3241819/HG01095.final.cram'
+Exception ignored in: 'pysam.libcalignmentfile.AlignmentFile.__dealloc__'
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+OSError: [Errno 29] Closing failed: Illegal seek: 'https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3241819/HG01095.final.cram'
+OSError: [Errno 29] Closing failed: Illegal seek: 'https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3241819/HG01095.final.cram'
+Exception ignored in: 'pysam.libcalignmentfile.AlignmentFile.__dealloc__'
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+OSError: [Errno 29] Closing failed: Illegal seek: 'https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3241819/HG01095.final.cram'
+OSError: [Errno 29] Closing failed: Illegal seek: 'https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3241819/HG01095.final.cram'
+Exception ignored in: 'pysam.libcalignmentfile.AlignmentFile.__dealloc__'
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+OSError: [Errno 29] Closing failed: Illegal seek: 'https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3241819/HG01095.final.cram'
+OSError: [Errno 29] Closing failed: Illegal seek: 'https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3241819/HG01095.final.cram'
+Exception ignored in: 'pysam.libcalignmentfile.AlignmentFile.__dealloc__'
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+OSError: [Errno 29] Closing failed: Illegal seek: 'https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3241819/HG01095.final.cram'
+[E::hts_open_format] Failed to open file "https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3241819/HG01095.final.cram" : Destination address required
+OSError: [Errno 29] Closing failed: Illegal seek: 'https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3241819/HG01095.final.cram'
+Exception ignored in: 'pysam.libcalignmentfile.AlignmentFile.__dealloc__'
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+OSError: [Errno 29] Closing failed: Illegal seek: 'https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3241819/HG01095.final.cram'
+OSError: [Errno 29] Closing failed: Illegal seek: 'https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3241819/HG01095.final.cram'
+Exception ignored in: 'pysam.libcalignmentfile.AlignmentFile.__dealloc__'
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+OSError: [Errno 29] Closing failed: Illegal seek: 'https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3241819/HG01095.final.cram'
+OSError: [Errno 29] Closing failed: Illegal seek: 'https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3241819/HG01095.final.cram'
+Exception ignored in: 'pysam.libcalignmentfile.AlignmentFile.__dealloc__'
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+OSError: [Errno 29] Closing failed: Illegal seek: 'https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3241819/HG01095.final.cram'
+OSError: [Errno 29] Closing failed: Illegal seek: 'https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3241819/HG01095.final.cram'
+Exception ignored in: 'pysam.libcalignmentfile.AlignmentFile.__dealloc__'
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+OSError: [Errno 29] Closing failed: Illegal seek: 'https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3241819/HG01095.final.cram'
+OSError: [Errno 29] Closing failed: Illegal seek: 'https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3241819/HG01095.final.cram'
+Exception ignored in: 'pysam.libcalignmentfile.AlignmentFile.__dealloc__'
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+OSError: [Errno 29] Closing failed: Illegal seek: 'https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3241819/HG01095.final.cram'
+OSError: [Errno 29] Closing failed: Illegal seek: 'https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3241819/HG01095.final.cram'
+Exception ignored in: 'pysam.libcalignmentfile.AlignmentFile.__dealloc__'
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+OSError: [Errno 29] Closing failed: Illegal seek: 'https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3241819/HG01095.final.cram'
+calls: {'absent': 11093, 'confirmed': 6992, 'unclear': 1060}
+clusters: all confirmed 3819, some 391, none 8117
+PIPELINE_DONE

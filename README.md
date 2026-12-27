@@ -21,6 +21,25 @@ SureMap is described in:
 
 ---
 
+## SureMap 2 (`suremap`)
+
+A new engine for short reads. It reports **every** reference location at the smallest edit distance
+within a budget, on both strands. It shares the goal of the original `short` mode but not its code or
+index; `hard` and `long` are still served by `SureMap-Aligner.o`.
+
+```bash
+make suremap                                             # C++14 compiler and zlib
+./suremap index ref.fa ref.sm
+./suremap map -t 8 -e 0.05 -a -o out.sam ref.sm reads.fq  # all best hits within 5% edits
+```
+
+`-v` sets an absolute budget, `-x` adds hits up to that many edits above the best, and `-k` limits how
+many are printed. See `src/exact/mapper.h` for the algorithm and `paper/` for the evaluation.
+
+Limits: single-end only; alignments never cross a non-ACGT reference base; MAPQ is a simple function of
+the number of best hits, not a calibrated probability; the index takes about 5.9 bytes per base, so a
+whole human genome needs roughly 18 GB (not tested; the largest reference tested is 669 Mb).
+
 ## Building
 
 **Aligner** — needs only a C++11 compiler and pthreads:

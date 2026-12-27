@@ -1,0 +1,20 @@
+h_0.01.fq    t=1  suremap 3.02 [2.70-3.99] s  columba 8.43 [8.34-8.75] s  ratio 2.79
+h_0.01.fq    t=8  suremap 0.75 [0.66-0.89] s  columba 1.30 [1.27-1.42] s  ratio 1.74
+identical                                     199983
+both unmapped                                 17
+
+h_0.03.fq    t=1  suremap 5.31 [5.10-5.89] s  columba 21.61 [21.49-21.69] s  ratio 4.07
+h_0.03.fq    t=8  suremap 1.08 [1.02-1.15] s  columba 3.36 [3.21-3.51] s  ratio 3.11
+identical                                     183648
+both unmapped                                 16352
+
+h_0.05.fq    t=1  suremap 6.70 [6.18-8.06] s  columba 29.81 [29.54-29.92] s  ratio 4.45
+h_0.05.fq    t=8  suremap 1.37 [1.13-1.69] s  columba 4.43 [4.43-4.53] s  ratio 3.23
+identical                                     105781
+both unmapped                                 94219
+
+real150.fq   t=1  suremap 1.89 [1.76-2.04] s  columba 5.74 [5.60-5.89] s  ratio 3.04
+real150.fq   t=8  suremap 0.49 [0.43-0.98] s  columba 1.00 [0.90-1.19] s  ratio 2.05
+identical                                     137736
+both unmapped                                 12264
+

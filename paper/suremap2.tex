@@ -1,0 +1,495 @@
+\documentclass[12pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amsthm,booktabs,natbib,lineno,setspace,microtype,xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepgfplotslibrary{groupplots}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{lemma}{Lemma}
+\newcommand{\todo}[1]{\textcolor{red}{[TO DO: #1]}}
+\bibliographystyle{plainnat}
+\title{SureMap 2: fast lossless short-read mapping by absent-substring partitioning}
+\author{MohammadJavad Rezaei Seraji and Seyed Abolfazl Motahari\thanks{Corresponding author: motahari@sharif.edu}\\[4pt]
+\small Department of Computer Engineering, Sharif University of Technology, Tehran, Iran}
+\date{}
+\begin{document}
+\maketitle
+\linenumbers
+\doublespacing
+
+\begin{abstract}
+\noindent\textbf{Motivation:} Lossless mappers report every reference location at the smallest edit
+distance of a read, a guarantee that seed-and-extend mappers do not give. The guarantee is costly, and
+becomes more so as the number of edits grows.
+
+\noindent\textbf{Results:} We present SureMap~2, a lossless all-best mapper for short reads. A read is cut
+greedily into substrings that are absent from the reference. Each must contain an edit, so their number
+bounds the distance from below, and usually only one rare remaining piece has to be located and verified.
+On a 669~Mb human reference, SureMap~2 was 2.8--4.4 times as fast as Columba on one thread and 1.7--3.2
+times as fast on eight, and returned the same best distances and locations for all 750\,000 reads compared.
+In simulated 76~bp data with 12 substitutions or indels clustered in 100~bp, it raised single-nucleotide
+variant recall from 73.5\% (minibwa) and 78.3\% (strobealign) to 88.6\%; with 150~bp reads there was no
+such advantage. Re-mapping 230 million 76~bp reads from the first SureMap study against a complete
+reference, with validation in independent 30$\times$ data of the same donor, confirmed 601 clusters of
+substitutions, of which 82 are absent from the donor's phased 1000 Genomes panel. A variant cluster
+reported with the first SureMap proved instead to be a mapping artefact of mitochondrial
+reads, which shows that large edit budgets need a complete reference and independent validation.
+
+\noindent\textbf{Availability and implementation:} C++ source under the MIT licence at
+\url{https://github.com/MohammadJRS/SureMap}. \todo{archive the release and add its DOI}
+
+\noindent\textbf{Contact:} motahari@sharif.edu
+\end{abstract}
+
+\section{Introduction}
+Most short-read mappers are heuristic: they look for seeds, chain them and align around the best chains.
+Recent designs such as strobealign \citep{strobealign,mcs} and minibwa \citep{minibwa} are fast and accurate
+for typical data. They do not, however, guarantee that the location reported is the closest one, or that
+all equally close locations are known. Lossless mappers give that guarantee for a chosen edit budget.
+
+Lossless search has followed two routes. Index-based methods enumerate approximate matches inside a
+full-text index, and are made practical by search schemes \citep{kucherov}; Columba \citep{columba} is a
+recent, highly optimized example. Filtration methods use the pigeonhole principle: if a read is cut into
+$s+1$ pieces, any occurrence with at most $s$ edits contains one piece unchanged. Their cost depends on how
+often the chosen pieces occur, which motivated work on choosing rare seeds \citep{hobbes,masai,oss}.
+The closest to ours is the GEM mapper \citep{gem,gemthesis}, which cuts each read greedily into pieces whose
+number of occurrences falls below a threshold. Suffix filters \citep{suffixfilters} strengthen the pigeonhole
+principle by also limiting the edits in the pieces that follow the unchanged one.
+
+The first version of SureMap \citep{suremap} belonged to the first route. It halved the read and the edit
+budget recursively, and extended partial matches through an FM-index. SureMap~2 keeps its aim, but replaces
+its algorithm, index and implementation for short reads. It rests on a simple observation: pieces that
+do not occur in the reference cost nothing to verify, and each proves that one edit is present. Lower
+bounds of this kind have been used to prune index backtracking, in BWA \citep{bwa} and in the first
+SureMap. Greedy partitioning by occurrence is
+due to GEM. What we add is the use of the zero-occurrence partition as a certificate: it bounds the distance from below, usually
+leaves one piece to verify, orders the two strands and ends the search. We combine it with
+suffix-array lookups that need no FM-index and with verification by a bit-parallel automaton.
+
+\section{Methods}
+\subsection{Problem}
+Let $R$ be a read of length $m$, $T$ the reference and $k$ an edit budget. Let $d$ be the smallest edit
+distance between $R$, or its reverse complement, and any substring of $T$. If $d\le k$, the task is to
+report $d$ and all locations that attain it. Overlapping alignments of the same locus are reported once.
+
+\subsection{Index}
+The index consists of the suffix array of $T$, built with libsais \citep{libsais}, a table giving the
+suffix-array interval of each $q$-mer ($q\le 14$), and $T$ packed at two bits per base. Runs of non-ACGT
+characters are removed from $T$, and alignments crossing the resulting boundaries are rejected.
+
+For a read position $i$, a binary search finds where $R[i..m)$ would be inserted in the suffix array.
+Suffixes become less similar to $R[i..m)$ with distance from this point on either side. The length of the
+shortest prefix of $R[i..m)$ occurring at most $f$ times therefore follows from the $(f+1)$-th largest common
+prefix, which is found by a second binary search over the two sorted sides.
+
+\subsection{Absent-substring partitioning}
+Starting from the left, SureMap~2 repeatedly removes the shortest prefix of the remaining read that is
+absent from $T$, until the remainder occurs in $T$. Let $z$ be the number of absent pieces.
+
+\begin{lemma} Every occurrence of $R$ in $T$ has at least $z$ edits.\end{lemma}
+\begin{proof} The pieces are disjoint. If the alignment left one of them unchanged, that piece would
+occur in $T$, a contradiction. Each piece therefore contains an edit of its own.\end{proof}
+
+\begin{lemma} Let $R$ be partitioned into $s+1$ pieces. Every occurrence with at most $s$ edits contains
+at least one piece unchanged.\end{lemma}
+\begin{proof} Each edit lies within one piece, or exactly on a boundary, where it affects neither neighbour.
+At most $s$ pieces can therefore contain an edit, leaving at least one of the $s+1$ pieces without any.\end{proof}
+
+By Lemma~2 with $s=z$, the $z$ absent pieces and the remainder form a partition whose only piece with hits
+is the remainder. Verifying the hits of that single piece finds every occurrence with at most $z$ edits.
+When $d=z$, which is the usual case, the search is complete.
+
+If the remainder is short it may be frequent. For $f=1,2,4,\dots$, the read is then cut greedily into the
+shortest pieces with at most $f$ occurrences, until $s+1$ pieces fit. The cheaper partition is used. If
+nothing is found within $s$ edits, $s$ is increased by one, up to $k$.
+
+Both strands are cut in parallel, the one with fewer expected pieces first. Once one is complete it is
+searched, and the other is cut only until its lower bound exceeds the best distance found. Lookups of 32
+reads are interleaved with software prefetching, so that memory latencies overlap.
+
+\subsection{Verification}
+From each hit, the alignment is extended to both ends of the read with a Levenshtein automaton in
+diagonal-transition form \citep{ukkonen,landau}. Its state after $e$ edits is the furthest read position
+reached on each diagonal. Matching runs are consumed 32 bases at a time, by exclusive-or of packed words.
+Two rules shorten the work. The first is the principle behind suffix filters \citep{suffixfilters}, proved here for completeness.
+
+\begin{lemma} Let $R$ be partitioned into pieces $P_0,\dots,P_s$ and aligned with at most $s$ edits. There is
+an unchanged piece $P_i$ such that, for every $n\ge1$ with $i+n\le s$, pieces $P_{i+1},\dots,P_{i+n}$ contain
+at most $n$ edits in total.\end{lemma}
+\begin{proof} Let $x_j$ be the number of edits in $P_j$ and $S_j=\sum_{l<j}(x_l-1)$, so $S_0=0$ and
+$S_{s+1}\le-1$. Let $i$ be the last index at which $S$ is maximal; then $i\le s$. For every $n\ge0$ with $i+n\le s$,
+$S_{i+n+1}-S_i\le-1$, hence $x_i+\dots+x_{i+n}\le n$. The case $n=0$ gives $x_i=0$, and the other cases
+give the claim.\end{proof}
+
+By Lemma~3, a right extension from $P_i$ is abandoned if $n$ edits do not carry it to the end of $P_{i+n}$.
+By Lemma~1, the number of absent pieces to the left of $P_i$ is subtracted from the budget of the right
+extension in advance. Unknown bases in a read count as mismatches.
+
+\subsection{Evaluation}
+\textbf{Correctness.} We compared SureMap~2 with exhaustive dynamic programming on a small synthetic genome
+containing diverged tandem copies, dinucleotide and homopolymer repeats and runs of N (400 reads of about
+20--100~bp, some with N, under four budgets). We checked the distances, locations and CIGAR strings.
+
+\textbf{Speed.} The reference was GRCh38 chromosomes 1--3 (669~Mb without N). We simulated three sets of
+200\,000 150~bp reads with 1, 3 and 5\% edits, of which 10\% were indels, and took 150\,000 real 151~bp
+reads from run SRR9091899 (NovaSeq~6000). The real reads came from the beginning of the file, after
+skipping 45\,000 reads. As they are from a whole genome, some originate outside the reference. We
+ran Columba 2.0.3 (commit c2f17fc) in its all-best mode at 95\% identity, and SureMap~2 with the same
+budget, five times each. We report the median mapping time logged by each tool, excluding index loading.
+All experiments used an Apple M1~Pro (8 performance and 2 efficiency cores, 16~GB of memory).
+
+\textbf{Accuracy.} On the simulated sets we also ran minibwa (commit 18bd00a), minimap2 \citep{minimap2} (commit 9bbf994) and
+strobealign 0.17.0 with short-read defaults. A read is correct if its primary alignment starts within 100~bp of its origin.
+
+\textbf{Clustered variants.} We planted 0--15 variants (90\% SNVs, 10\% 1~bp indels) in a 100~bp window every
+10~kb of chromosome~20, over a background of one SNV per kilobase. We simulated read pairs from this homozygous
+donor with 0.3\% substitution errors, at 20$\times$ (76~bp) and 30$\times$ (150~bp). Other mappers received pairs;
+SureMap~2 mapped the mates separately. One simple caller was used for all: MAPQ at least 10, depth at least 8 and
+alternative fraction at least 0.5. Recall is measured over SNVs.
+
+\textbf{Rescue in a human genome.} We re-analysed run SRR099983 (Illumina HiSeq~2000, $2\times76$~bp,
+114.9 million pairs), the data of the first SureMap study. The reference was the GRCh38 no-alt analysis set
+with the hs38d1 decoy, which includes the mitochondrial genome. As the index of the whole genome does not fit
+in 16~GB, the reference was cut into six parts small enough to index; because SureMap~2 is exact on each part,
+merging the per-part results by distance gives the same best locations as one index would. Reads carrying many
+unknown bases or low-complexity sequence were discarded (18\%). Of the rest, every read within three edits of
+any reference location was set aside. The remaining reads were mapped with a budget of ten edits, and only reads
+whose best location was more than two edits closer than any other, in any part, were kept, with duplicate reads removed.
+A substitution was called where at least eight reads agreed on the same alternative base, starting at
+at least three distinct positions and making up at least 80\% of the reads covering the site; calls within
+100~bp of one another were grouped into clusters. Every call was then tested in ERR3241819, a 30$\times$ whole-genome CRAM of the same donor from
+the 1000 Genomes high-coverage project \citep{nygc}: it is \emph{confirmed} if at least three reads, and at least
+10\% of the depth, carry the alternative, \emph{absent} if fewer than two of at least ten reads do, and
+\emph{unclear} otherwise. The same calls were compared with the donor's genotypes in the phased panel of that
+project \citep{nygc}. The budget-ten mapping pass was run with the optional cap of 1000 verifications per read
+(\texttt{-c}), skipping searches that need more, and is therefore heuristic in the hardest cases; all
+other passes were exact.
+
+\section{Results}
+\subsection{Correctness}
+SureMap~2 agreed with dynamic programming in every case. On the four data sets of Table~\ref{speed}
+it also agreed with Columba on the best distance and set of best locations of all 750\,000 reads.
+In an earlier test on chromosome~20 with 600\,000 reads, best distances were identical, and location sets
+differed for 10 reads. In each case Columba had aligned through a base that it substitutes at random for N.
+
+\subsection{Speed}
+SureMap~2 was faster than Columba on every set (Table~\ref{speed}, Figure~\ref{figspeed}), and its advantage grew
+with the error rate. The gain was smaller on eight threads. Peak memory was higher, at 3.7 against 2.7~GB. Building the index took
+38~s and 3.9~GB, against 82~s and 4.6~GB. On chromosome~20, with 200\,000 reads and one thread,
+the first version of SureMap needed 122 and 114~s of CPU time at 1 and 3\% edits, and SureMap~2 1.3 and 2.7~s. The
+first version was stopping at the first hit within the budget, an easier task.
+
+\begin{table}[t]
+\caption{Median mapping time in seconds (five runs) at a budget of 5\% edits.}\label{speed}
+\centering\small
+\begin{tabular}{lrrrrrr}\toprule
+ & \multicolumn{3}{c}{1 thread} & \multicolumn{3}{c}{8 threads}\\
+Reads & SureMap 2 & Columba & Ratio & SureMap 2 & Columba & Ratio\\\midrule
+Simulated, 1\% & 3.02 & 8.43 & 2.8 & 0.75 & 1.30 & 1.7\\
+Simulated, 3\% & 5.31 & 21.61 & 4.1 & 1.08 & 3.36 & 3.1\\
+Simulated, 5\% & 6.70 & 29.81 & 4.4 & 1.37 & 4.43 & 3.2\\
+Real, NovaSeq & 1.89 & 5.74 & 3.0 & 0.49 & 1.00 & 2.0\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar, bar width=9pt,
+    width=0.72\textwidth, height=5.2cm,
+    ylabel={speed ratio, Columba / SureMap~2},
+    symbolic x coords={simulated 1\%, simulated 3\%, simulated 5\%, real NovaSeq},
+    xtick=data, x tick label style={font=\small},
+    ymin=0, ymax=5.2,
+    legend style={at={(0.02,0.98)}, anchor=north west, font=\small, draw=none},
+    ymajorgrids, grid style={black!15},
+    axis line style={black!60},
+    every axis/.append style={font=\small},
+]
+\addplot[ybar, fill=black!70, draw=none] coordinates {(simulated 1\%,2.8) (simulated 3\%,4.1) (simulated 5\%,4.4) (real NovaSeq,3.0)};
+\addplot[ybar, fill=black!30, draw=none] coordinates {(simulated 1\%,1.7) (simulated 3\%,3.1) (simulated 5\%,3.2) (real NovaSeq,2.0)};
+\legend{1 thread, 8 threads}
+\end{axis}
+\end{tikzpicture}
+\caption{Speed of SureMap~2 relative to Columba on the four read sets of Table~\ref{speed}, measured as
+the ratio of median mapping times at a 5\% edit budget. Both tools returned identical best distances and
+locations for every read.}\label{figspeed}
+\end{figure}
+
+\subsection{Accuracy against heuristic mappers}
+At a 10\% budget SureMap~2 placed the most reads correctly at 3 and 5\% edits (Table~\ref{acc}), but at a
+high price: at 5\% it needed 54~s, against 2.6~s for minibwa and 3.9~s for strobealign. At a 5\%
+budget it took 1.1~s, but could not map reads exceeding the budget. For reads with few edits, heuristic mappers
+offer nearly the same accuracy at similar speed.
+
+\begin{table}[t]
+\caption{Correctly placed reads (\%) among 200\,000 simulated single-end 150~bp reads.}\label{acc}
+\centering\small
+\begin{tabular}{lrrr}\toprule
+Mapper & 1\% edits & 3\% edits & 5\% edits\\\midrule
+SureMap 2, 5\% budget & 98.32 & 90.14 & 51.86\\
+SureMap 2, 10\% budget & \textbf{98.33} & \textbf{98.19} & \textbf{97.75}\\
+minibwa & 98.30 & 97.88 & 96.64\\
+strobealign & 98.06 & 97.01 & 94.81\\
+minimap2 & 98.18 & 96.66 & 88.95\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Densely clustered variants}
+With 76~bp reads, all mappers performed similarly up to about six variants per window (Table~\ref{cl},
+Figure~\ref{figrecall}). Beyond that, recall of the heuristic mappers fell, whereas SureMap~2 at a 14\% budget retained 88.6\% at 12 variants
+and 73.7\% at 15. It also produced more false calls (541 against 190--323) and had slightly lower recall in
+the background, where the others benefit from pairing. Among reads with MAPQ of at least 10, it placed 10\,836 of
+16.0 million more than 300~bp from their origin, against 1749 of 16.2 million for minibwa and 21\,624 for strobealign.
+
+A rescue strategy combined the strengths of both. Reads that minibwa left unmapped, placed with MAPQ below 10 or
+clipped by at least 10 bases were taken from SureMap~2 instead. Recall was then at least that of
+minibwa in every class, and 90.7 against 73.5\% at 12 variants, with 487 false calls against 303 and
+10\,418 misplaced reads against 1749.
+
+With 150~bp reads the advantage disappeared. At 15 variants, minibwa recovered 92.5\%, minimap2 92.1\% and
+SureMap~2 89.5\% at a 10\% budget. Longer reads extend beyond the cluster and can be anchored there,
+although the densest real clusters defeat even 150~bp reads, as the example below shows.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.6cm},
+    width=0.52\textwidth, height=6cm,
+    xlabel={variants per 100~bp window}, ylabel={SNV recall (\%)},
+    xmin=1.5, xmax=15.5, ymin=0, ymax=105,
+    xtick={2,4,6,8,10,12,15},
+    legend style={font=\scriptsize, draw=none, at={(0.02,0.02)}, anchor=south west},
+    ymajorgrids, grid style={black!15},
+    axis line style={black!60},
+    every axis/.append style={font=\small},
+    title style={font=\small}]
+\nextgroupplot[title={76~bp reads}]
+\addplot[color=black, mark=*, mark size=1.2pt, dashed] coordinates {(2,95.8) (4,96.2) (6,95.5) (8,93.4) (10,89.4) (12,73.5) (15,46.8)};
+\addplot[color=black!60, mark=square*, mark size=1.2pt, dashed] coordinates {(2,96.2) (4,96.1) (6,95.3) (8,92.3) (10,89.0) (12,78.3) (15,58.8)};
+\addplot[color=black!45, mark=triangle*, mark size=1.5pt, dotted] coordinates {(2,95.7) (4,95.3) (6,89.5) (8,73.8) (10,59.3) (12,45.0) (15,29.6)};
+\addplot[color=black, mark=*, mark size=1.5pt, thick] coordinates {(2,94.9) (4,94.5) (6,93.6) (8,91.7) (10,91.7) (12,88.6) (15,73.7)};
+\addplot[color=black, mark=o, mark size=1.5pt, thick] coordinates {(2,96.1) (4,96.3) (6,95.9) (8,94.4) (10,94.4) (12,90.7) (15,73.3)};
+\legend{minibwa, strobealign, minimap2, SureMap~2, rescue hybrid}
+\nextgroupplot[title={150~bp reads}]
+\addplot[color=black, mark=*, mark size=1.2pt, dashed] coordinates {(2,97.0) (4,97.0) (6,96.9) (8,95.9) (10,95.4) (12,95.2) (15,92.5)};
+\addplot[color=black!45, mark=triangle*, mark size=1.5pt, dotted] coordinates {(2,97.1) (4,97.2) (6,96.7) (8,95.9) (10,95.6) (12,94.9) (15,92.1)};
+\addplot[color=black, mark=*, mark size=1.5pt, thick] coordinates {(2,96.9) (4,96.0) (6,95.1) (8,93.6) (10,92.6) (12,92.4) (15,89.5)};
+\addplot[color=black, mark=o, mark size=1.5pt, thick] coordinates {(2,97.2) (4,97.4) (6,97.2) (8,96.0) (10,95.5) (12,95.2) (15,92.6)};
+\end{groupplot}
+\end{tikzpicture}
+\caption{SNV recall as dense variation accumulates in a 100~bp window (Table~\ref{cl}). At 76~bp the
+heuristic mappers lose most alleles beyond ten variants per window, while SureMap~2 at a 14\% budget and
+the rescue hybrid retain them; at 150~bp the longer reads anchor past these clusters and the advantage
+disappears. (The 150~bp panel uses a 10\% budget; strobealign was not run there.)}\label{figrecall}
+\end{figure}
+
+\begin{table}[t]
+\caption{SNV recall (\%) by number of variants per 100~bp window, 76~bp reads at 20$\times$, and
+false SNV calls. BG: background SNVs.}\label{cl}
+\centering\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lrrrrrrrrr}\toprule
+Mapper & BG & 2 & 4 & 6 & 8 & 10 & 12 & 15 & False\\\midrule
+minibwa & 96.4 & 95.8 & 96.2 & 95.5 & 93.4 & 89.4 & 73.5 & 46.8 & 303\\
+minimap2 & 96.4 & 95.7 & 95.3 & 89.5 & 73.8 & 59.3 & 45.0 & 29.6 & 190\\
+strobealign & 96.7 & 96.2 & 96.1 & 95.3 & 92.3 & 89.0 & 78.3 & 58.8 & 323\\
+SureMap 2, 8\% & 95.6 & 94.9 & 94.5 & 93.6 & 84.5 & 58.4 & 36.8 & 21.3 & 237\\
+SureMap 2, 14\% & 95.6 & 94.9 & 94.5 & 93.6 & 91.7 & 91.7 & 88.6 & 73.7 & 541\\
+minibwa + SureMap 2 & 96.6 & 96.1 & 96.3 & 95.9 & 94.4 & 94.4 & 90.7 & 73.3 & 487\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Re-examination of a variant cluster reported in 2017}
+In the first SureMap paper \citep{suremap} we mapped reads of run SRR099983 that BWA-MEM and Bowtie2 had left
+unmapped, and reported 500 new variants. As an example we showed ten variants within 108~bp in an intron
+of \textit{ELP4} (hg19 chr11:31\,576\,636--31\,576\,743). The donor, HG01095, has since been sequenced to
+30$\times$ by the 1000 Genomes Project \citep{nygc} (run ERR3241819), which allows an independent test.
+
+The cluster is not present in this person's chromosome~11. All 52 whole-genome reads overlapping the window aligned with
+mapping quality 60, at most two mismatches and no long clipping. None supported any of the reported substitutions
+(26--32 reads per site).
+
+The reads came from the mitochondrial genome. We rebuilt the haplotype from the published figure. Over the 73~bp compared,
+which hold all but the first of the substitutions, it is identical to the reverse complement of HG01095's own
+mitochondrial control region (chrM:16\,299--16\,371; 2000 reads). The locus on chromosome~11 is therefore a
+diverged nuclear copy of mitochondrial DNA, and the reported variants are the differences between the two copies.
+
+We reproduced the error with SureMap~2. Of 200 fragments of 76~bp from these mitochondrial reads,
+199 mapped to the chromosome~11 locus with 10--12 edits when only chromosome~11 was given. When the
+mitochondrial sequence was added, all 200 mapped to it, 199 of them with one or two edits. We therefore withdraw this
+example. The other variants reported in 2017 should be regarded as unconfirmed. The error also shows that
+the reference used in 2017 cannot have contained the mitochondrial sequence, or the rescue reads cannot have
+been pre-filtered against it: the reads match the donor's mitochondrial control region almost exactly, so any
+ordinary aligner would have placed them there and they would never have entered the rescue set.
+
+\subsection{Genome-wide rescue in the 2017 data}
+We then repeated the whole analysis against the complete reference, as described in Methods. Of the 229.8
+million reads, 18\% were discarded as low quality and 6.8 million (3.0\%) matched nothing within three edits.
+Of these difficult reads, 6.2 million received a location within ten edits; 4.7 million were uniquely
+placed with a margin of more than two edits, and 4.6 million remained after removing duplicate reads. Together they supported 19\,145 substitution calls in 12\,327
+clusters, at least eight reads per call.
+
+The independent 30$\times$ data confirmed 6\,992 calls (37\%), rejected 11\,093 and left 1\,060 unclear.
+Confirmation depended strongly on depth in the confirming data. Where depth exceeded 60, about nine of ten
+calls confirmed; such depth is itself a symptom of reads piled up from several copies, so these
+confirmations are not credible evidence of variation and were excluded. At normal depth (10--60 reads) 30\%
+confirmed. The strongest evidence of real, clustered divergence is a set of 601 clusters on the chromosomes
+that carry two or more confirmed substitutions each at normal depth throughout. In these clusters individual
+reads really do come from a different haplotype. One example is chr1:36\,319\,919--36\,319\,952, nine
+substitutions in 34~bp, itself one of the panel-absent clusters (Figure~\ref{figlocus}). Of the 19 difficult reads covering at
+least four of these positions, 14 carried all nine alternative alleles and none of the reference alleles;
+two carried all nine reference alleles instead. The donor therefore carries both haplotypes. In the
+confirming 30$\times$ data the alternative haplotype is present but underrepresented: it accounts for
+about a fifth of the aligned reads rather than half, and depth dips to 23--27 at the cluster against
+35--45 in the surrounding sequence (Figure~\ref{figpileup}). The divergence also extends beyond the cluster: the alternative reads
+carry the nine substitutions exactly, together with further differences at least 30~bp upstream; other reads suggest the divergence continues over more than 150~bp. None
+of these flanking differences appears in the panel either. Most of the divergent haplotype's evidence is
+thus lost even at 150~bp, because the density of differences, not the read length alone, decides whether a
+read can be anchored. The clusters concentrate in known difficult
+loci: the largest single enrichment is the HLA region on chromosome~6, and the KIR and TRB loci are also
+represented.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=1 by 2, vertical sep=0.9cm, x descriptions at=edge bottom},
+    width=0.8\textwidth,
+    xmin=0, xmax=750,
+    axis line style={black!60},
+    every axis/.append style={font=\small}]
+\nextgroupplot[height=4.6cm, ylabel={depth}, ymin=0, ymax=50, ymajorgrids, grid style={black!15}]
+\addplot[color=black!65, thin] table[x index=0, y index=1, x expr=\thisrowno{0}-36319650] {locus_depth.dat};
+\draw[fill=black!12, draw=none] (axis cs:269,0) rectangle (axis cs:302,50);
+\addplot[color=black, thick] table[x index=0, y index=1, x expr=\thisrowno{0}-36319650] {locus_depth.dat};
+\nextgroupplot[height=3.4cm, ylabel={alt reads}, xlabel={position after chr1:36\,319\,650 (bp)}, ymin=0, ymax=12,
+    ymajorgrids, grid style={black!15}]
+\draw[fill=black!12, draw=none] (axis cs:269,0) rectangle (axis cs:302,12);
+\addplot+[ycomb, color=black, thick, mark=none] coordinates {
+(269,4) (270,4) (271,5) (273,5) (278,4) (279,4) (281,5) (291,6) (302,10)};
+\end{groupplot}
+\end{tikzpicture}
+\caption{The cluster chr1:36\,319\,919--36\,319\,952 (shaded) in the independent 30$\times$ data. Top:
+aligned depth per position. Bottom: reads carrying the alternative allele at each of the nine substitution
+positions. Depth dips exactly at the cluster, and the alternative haplotype--present in reads that map
+end-to-end at mapping quality 60--contributes only a fraction of the evidence it should, because most of
+its reads never align here.}\label{figlocus}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{pileup.pdf}
+\caption{The divergent haplotype on single molecules. Reads of the independent 30$\times$ data that span
+the cluster (shaded band) at mapping quality at least 20, one row each, sorted by their number of
+mismatches; coloured cells are mismatches against the reference (A green, C blue, G yellow, T red). Five
+reads carry the same coordinated differences at the cluster and upstream of it; the others match the
+reference throughout. The divergent haplotype is real, but only a minority of its reads ever align here,
+which is the depth dip of Figure~\ref{figlocus}.}\label{figpileup}
+\end{figure}
+
+We asked whether standard pipelines already know these variants by comparing every call with the donor's
+genotypes in the phased 1000 Genomes panel. Of the 601 clusters, 465 are fully present in the panel, 33
+partially, and \textbf{82 are absent entirely} (318 substitutions), although the independent reads confirm
+them. Of the remainder, seven are contradicted rather than absent: the panel types the donor as homozygous
+reference at positions where the independent reads confirm the alternative allele. The last fourteen could
+not be compared, eleven because they lie on the sex chromosomes, which were not part of the panel
+comparison, and three because their panel queries were incomplete. The validation itself is consistent: at normal depth, 99.7\% of the calls that the panel reports for
+this donor were confirmed in the independent reads. The 82 absent clusters are not simple sequence: the largest lie in tandemly repeated units tens of bases long, so at
+least some of them are copy-number or multi-copy differences rather than clusters of independent mutations,
+and the rest are best described as small regions where the reference does not represent this donor.
+None is mitochondrial in origin: the alternative haplotypes match chrM no better than 67\%, where a nuclear
+copy of mitochondrial DNA would exceed 90\%.
+Absence from a filtered, statistically phased panel is not proof that read alignment is the cause: the
+panel may drop sites for other reasons.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.68\textwidth, height=6cm,
+    xlabel={alternative reads required per position},
+    ylabel={positions meeting it (\%)},
+    xmin=0, xmax=20, ymin=0, ymax=105,
+    legend style={font=\small, draw=none, at={(0.98,0.75)}, anchor=east},
+    ymajorgrids, grid style={black!15},
+    axis line style={black!60},
+    every axis/.append style={font=\small},
+]
+\addplot[color=black, thick] table[x=t, y=suremap] {support_cumul.dat};
+\addplot[color=black, dashed, thick] table[x=t, y=bwamem] {support_cumul.dat};
+\addplot[color=black, dotted, thick] table[x=t, y=minibwa] {support_cumul.dat};
+\addplot[color=black!55, thick] table[x=t, y=strobealign] {support_cumul.dat};
+\legend{SureMap~2, bwa-mem (MAPQ$\ge$20), minibwa (MAPQ$\ge$20), strobealign (MAPQ$\ge$20)}
+\end{axis}
+\end{tikzpicture}
+\caption{Evidence surviving standard alignment at the 318 substitution positions of the 82 panel-absent
+clusters. These variants are real---they confirmed in independent data---and SureMap~2's exact placement
+finds at least eight supporting reads at each (by the calling threshold). The other curves show how much
+of that evidence survives in well-mapped reads of the heuristic alignments: at most positions it falls
+below what a caller needs, which is consistent with their absence from the panel.}\label{figsupport}
+\end{figure}
+
+We therefore tested what modern heuristic mappers make of the same reads, by aligning all 6.8 million
+difficult reads with bwa-mem, minibwa and strobealign against the same complete reference. Bwa-mem is of
+particular interest, because pipelines of its era produced the panel. All three are fast because most of
+these reads defeat them: only 3--5\% were entirely unmapped, but 43--46\% of the alignments were clipped by
+at least ten bases and 1.4--2.7 million were reported at mapping quality below ten. The effect on evidence
+is clear at the positions of the 82 panel-absent clusters. Counting only well-mapped reads (mapping quality
+at least 20), bwa-mem supports the alternative allele at a median of 7 reads per position and minibwa at 6,
+against 12 for SureMap~2: half of the usable evidence is lost, because clipped and low-confidence alignments
+do not count. For strobealign the median is zero: it does place reads at these positions, but at mapping
+quality too low for any caller to use, and 57\% of the positions are left with no usable alternative read
+at all (Figure~\ref{figsupport}).
+At 23\% of these positions minibwa does not reach even three supporting reads at any quality, the minimum
+a caller would need. Of the 82 clusters, 27 have weak well-mapped evidence at most of their positions,
+against 10 of the 465 clusters that the panel knows. Lossless mapping therefore does not find a different
+world of variants so much as it roughly doubles the reliable evidence where the reference matches the donor
+poorly; whether that difference decides a call depends on the depth, the caller and the filters.
+
+The analysis is practical on a laptop: the three-edit scan of both read files took 38 minutes in total
+and the ten-edit mapping of all 6.8 million difficult reads 65 minutes on eight threads of the M1~Pro,
+alongside other work.
+
+\section{Discussion}
+Absent substrings make lossless mapping cheap in the common case, because they prove a lower bound that
+the first verified hit usually attains. The method is most useful where completeness matters, or where
+short reads cover dense variation. It does not replace heuristic mappers for routine use. The genome-wide
+experiment illustrates this niche: what rescue adds is not a different world of variants but more and
+better-placed evidence at loci where the donor is genuinely divergent, and most of that divergence is already
+catalogued. Reads of 150~bp reach past small clusters altogether, so the benefit is largest for the older,
+shorter-read data that make up much of the public archives.
+
+Tolerating many edits also carries a risk. A read whose true origin is missing from the reference may still find a
+unique location within the budget, and several such reads produce a convincing cluster of false variants. Lossless search
+guarantees the closest location in the reference supplied, not the true origin. Rescued variants should be called only
+against a reference that includes mitochondrial, alternative and decoy sequences, and need independent support.
+
+The evaluation has limits. The largest reference in the speed comparison was 669~Mb, and speed was measured
+on one ARM computer. The genome-wide analysis used the split reference and, in its ten-edit pass, a candidate
+limit that sacrifices the lossless guarantee in the hardest cases. Validation of rescued calls uses data of
+the same donor, so artefacts that misalign in both experiments cannot be excluded; the normal-depth and
+mapping-quality requirements are intended to remove most of them, and the clusters that remain are supported
+by reads that carry several alternative alleles on one molecule. Because the confirming data are themselves
+short reads placed by a heuristic pipeline, absence of confirmation is more informative than presence.
+SureMap~2 does not use pairing, reports no clipped alignments, and derives mapping quality only from the
+number of best hits. Time rises steeply for large budgets in repeats, where many hits must be verified.
+\todo{repeat the speed comparison on a whole human genome and an x86 server, and add Yara and GEM3}
+
+\section*{Data availability}
+Sequence data are available from the European Nucleotide Archive under SRR9091899, SRR099983 and ERR3241819. Scripts for all
+simulations and comparisons, the tables of rescued clusters with their validation and panel status, and the
+placement comparisons are in the \texttt{bench} directory of the repository.
+
+\section*{Use of artificial intelligence}
+\todo{authors to confirm the wording and check it against the journal's policy} An AI coding assistant (Devin, Cognition)
+was used to design and implement the SureMap~2 engine, run the experiments and draft this manuscript.
+\todo{add a statement of the authors' own review and responsibility once it has been carried out}
+
+\section*{Funding}
+\todo{state funding, or none}
+
+\section*{Conflict of interest}
+None declared. \todo{authors to confirm}
+
+\bibliography{suremap2}
+\end{document}

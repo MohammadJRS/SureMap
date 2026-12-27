@@ -3,3 +3,14 @@ SureMap-Indexer.o
 tests/work/
 *.sam
 temp.ref*
+/suremap
+bench/work/
+third_party/libsais/*.o
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.bbl
+paper/*.blg
+.DS_Store
+.vscode/
+__pycache__/

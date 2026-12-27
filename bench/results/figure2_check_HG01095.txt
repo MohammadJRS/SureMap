@@ -1,0 +1,15 @@
+primary/any reads over window: 52  mapq [(60, 52)]
+clipped >=10: 0  unmapped with mapped mate nearby: 0
+NM [(0, 45), (1, 6), (2, 1)]
+hg38 chr11:31555121 ref A figure alt G  pileup {'A': 31}
+hg38 chr11:31555127 ref G figure alt A  pileup {'G': 31}
+hg38 chr11:31555140 ref A figure alt G  pileup {'A': 29}
+hg38 chr11:31555141 ref T figure alt G  pileup {'T': 29}
+hg38 chr11:31555151 ref A figure alt G  pileup {'A': 28}
+hg38 chr11:31555170 ref G figure alt A  pileup {'G': 26}
+hg38 chr11:31555175 ref A figure alt G  pileup {'A': 28}
+hg38 chr11:31555178 ref A figure alt T  pileup {'A': 27}
+hg38 chr11:31555184 ref G figure alt A  pileup {'G': 26}
+hg38 chr11:31555194 ref A figure alt G  pileup {'A': 27}
+alternate haplotype CGAGAAGGGATTTGACTGTAATGTGCTATGTACGATAAATGGCTTTATGTACTAT
+reads carrying the haplotype (<=2 mismatches): []

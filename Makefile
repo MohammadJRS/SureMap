@@ -24,7 +24,7 @@ ALIGNER_SRC = \
 INDEXER_SRC = src/indexer_main.cpp psascan_src/utils.cpp
 INDEXER_LIBS = -ldivsufsort -ldivsufsort64 -fopenmp
 
-all: aligner indexer
+all: aligner indexer suremap
 
 aligner: $(ALIGNER)
 
@@ -36,11 +36,21 @@ $(ALIGNER): $(ALIGNER_SRC)
 $(INDEXER): $(INDEXER_SRC)
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -fopenmp -o $@ $(INDEXER_SRC) $(INDEXER_LIBS)
 
-test: $(ALIGNER)
+SUREMAP_SRC = src/exact/main.cpp src/exact/mapper.cpp src/exact/index.cpp
+SAIS_OBJ = third_party/libsais/libsais.o third_party/libsais/libsais64.o
+
+third_party/libsais/%.o: third_party/libsais/%.c
+	$(CC) -O3 -c -o $@ $<
+
+suremap: $(SUREMAP_SRC) $(wildcard src/exact/*.h) $(SAIS_OBJ)
+	$(CXX) -std=c++14 -pthread -Wall -Wextra -Wno-unused-parameter $(CXXFLAGS) -o $@ $(SUREMAP_SRC) $(SAIS_OBJ) -lz
+
+test: $(ALIGNER) suremap
 	./tests/run_tests.sh ./$(ALIGNER)
+	python3 tests/exact_brute_force.py ./suremap tests/work
 
 clean:
-	/bin/rm -f $(ALIGNER) $(INDEXER)
+	/bin/rm -f $(ALIGNER) $(INDEXER) suremap $(SAIS_OBJ)
 	/bin/rm -rf tests/work
 
 .PHONY: all aligner indexer test clean
