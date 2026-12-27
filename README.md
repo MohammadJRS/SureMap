@@ -1,46 +1,105 @@
-# SureMap
+# SureMap 2
 
-SureMap is a versatile, error-tolerant, high-sensitivity read mapper. It aligns DNA sequencing
-reads against a reference genome and, unlike most mappers, is built to handle **"difficult" reads** —
-the ones that need many edit operations before they match anywhere, either because the sequencer
-was noisy or because the sampled genome genuinely diverges from the reference in that region.
+SureMap 2 is a **lossless all-best short-read mapper**: for every read it reports *every* reference
+location at the smallest edit distance within a chosen budget, on both strands — a guarantee that
+seed-and-extend mappers do not give. It is typically faster than Columba, the best existing lossless
+mapper, because most of the search never happens: the read is cut greedily into substrings that are
+absent from the reference, each proving one edit must be present, and usually only one rare remaining
+piece has to be located and verified.
 
-Three algorithms share one index:
+SureMap 2 is described in:
 
-| Algorithm | Intended input | Idea |
+> MohammadJavad Rezaei Seraji and Seyed Abolfazl Motahari.
+> *SureMap 2: fast lossless short-read mapping by absent-substring partitioning.*
+> Manuscript in preparation; see `paper/suremap2.pdf` in this repository.
+
+It supersedes the original SureMap (2017) for short reads, which is preserved below as
+[legacy](#legacy-suremap-2017).
+
+## Quick start
+
+Requires a C++14 compiler and zlib — nothing else:
+
+```bash
+make suremap
+./suremap index ref.fa ref.sm
+./suremap map -t 8 -e 0.05 -o out.sam ref.sm reads.fq
+```
+
+`map` options:
+
+| Option | Meaning | Default |
 |---|---|---|
-| `short` | reads up to ~200 bp | Search the whole read within a fixed edit budget and report every location within that budget. |
-| `hard`  | reads other mappers leave unmapped | Anchor with short seeds first, then re-search the read around the anchor with a much larger error tolerance. |
-| `long`  | PacBio / Nanopore reads | Anchor with many short seeds, then stitch a fragment-wise approximate global alignment across the whole read. |
+| `-t <int>` | worker threads | 1 |
+| `-e <float>` | maximum edits as a fraction of read length | 0.05 |
+| `-v <int>` | absolute edit budget per read; overrides `-e` (at most 40) | — |
+| `-x <int>` | also report hits up to this many edits above the best | 0 |
+| `-c <int>` | heuristic mode: skip searches needing more than this many verifications | 0 = lossless |
+| `-k <int>` | maximum alignments reported per read | 1 |
+| `-a` | report every alignment found | off |
+| `-o <file>` | output SAM | stdout |
 
-SureMap is described in:
+Reads may be FASTA or FASTQ, optionally gzipped; the reference may be gzipped. Output is SAM with
+CIGARs and `NM` tags; overlapping alignments of the same locus are reported once.
+
+## Correctness and evaluation
+
+`make test` runs a brute-force check of the engine against exhaustive dynamic programming on a
+synthetic genome, plus the legacy smoke tests. The full evaluation — speed against Columba, accuracy
+against minibwa, minimap2 and strobealign, recall on densely clustered variation, and the genome-wide
+rescue analysis of SRR099983 — is in `paper/suremap2.tex` (and the compiled `paper/suremap2.pdf`);
+the scripts and result tables are in `bench/`, including `bench/results/` with the rescued-cluster
+tables.
+
+## How it works
+
+Starting from the left, the read is cut repeatedly into the shortest prefix of the remainder that is
+absent from the reference. The pieces are disjoint and each must contain an edit, so their number `z`
+is a lower bound on the edit distance — and usually equals it. Since an occurrence within `z` edits
+must leave one of the `z + 1` pieces unchanged, and the absent pieces have no hits at all, only the
+hits of the single remaining piece have to be verified. Verification is a Levenshtein automaton in
+diagonal-transition form, cut short by a strengthening of the pigeonhole principle, over a plain
+suffix array (no FM-index) with lookup batches interleaved across 32 reads to overlap memory latency.
+See `src/exact/mapper.h` and the paper for details.
+
+## Limitations
+
+- Single-end only; reads with many edits in long repeats can still be slow, since many hits must be
+  verified.
+- Alignments never cross a non-ACGT reference base (runs of N are cut out of the index).
+- MAPQ is a simple function of the number of best hits, not a calibrated probability.
+- The index takes about 5.9 bytes per base: a whole human genome needs roughly 18 GB, so on smaller
+  machines the reference must be split and the per-part results merged (exactness is preserved —
+  see `bench/split_ref.py` for the pipeline used in the paper). The largest reference tested in one
+  index is 669 Mb.
+
+## Repository layout
+
+```
+src/exact/     the SureMap 2 engine (mapper.cpp, extend.h, index.cpp, packed.h)
+tests/         smoke tests and the brute-force correctness check
+bench/         all evaluation scripts; bench/results/ has the raw tables
+paper/         the manuscript, figure data and cover-letter draft
+src/align/     legacy SureMap 2017 aligner (see below)
+psascan_src/   vendored pSAscan for the legacy indexer, unmodified
+```
+
+---
+
+## Legacy: SureMap (2017)
+
+The original SureMap is a versatile, error-tolerant, high-sensitivity read mapper built for
+**"difficult" reads** — the ones that need many edit operations before they match anywhere. It is
+described in:
 
 > MohammadJavad Rezaei Seraji and Seyed Abolfazl Motahari.
 > *SureMap: Versatile, Error Tolerant, and High Sensitive Read Mapper.*
 > bioRxiv 173740 (2017). <https://doi.org/10.1101/173740>
 
----
+For short reads it is superseded by SureMap 2 above. The `hard` and `long` modes are only available here. Everything below is the original
+documentation, preserved.
 
-## SureMap 2 (`suremap`)
-
-A new engine for short reads. It reports **every** reference location at the smallest edit distance
-within a budget, on both strands. It shares the goal of the original `short` mode but not its code or
-index; `hard` and `long` are still served by `SureMap-Aligner.o`.
-
-```bash
-make suremap                                             # C++14 compiler and zlib
-./suremap index ref.fa ref.sm
-./suremap map -t 8 -e 0.05 -a -o out.sam ref.sm reads.fq  # all best hits within 5% edits
-```
-
-`-v` sets an absolute budget, `-x` adds hits up to that many edits above the best, and `-k` limits how
-many are printed. See `src/exact/mapper.h` for the algorithm and `paper/` for the evaluation.
-
-Limits: single-end only; alignments never cross a non-ACGT reference base; MAPQ is a simple function of
-the number of best hits, not a calibrated probability; the index takes about 5.9 bytes per base, so a
-whole human genome needs roughly 18 GB (not tested; the largest reference tested is 669 Mb).
-
-## Building
+### Building
 
 **Aligner** — needs only a C++11 compiler and pthreads:
 
@@ -71,9 +130,9 @@ make indexer
 
 ---
 
-## Usage
+### Usage
 
-### 1. Index the reference
+#### 1. Index the reference
 
 ```bash
 ./SureMap-Indexer.o ref.fa /path/to/index/
@@ -91,7 +150,7 @@ This writes four files next to each other, all sharing the prefix `/path/to/inde
 Indexing the human genome takes a while and needs roughly 3 GB of working memory plus scratch
 disk space next to the current directory.
 
-### 2. Align reads
+#### 2. Align reads
 
 ```bash
 ./SureMap-Aligner.o <algorithm> [options] <ref.fa> <reads.fastq>
@@ -135,7 +194,7 @@ as 255 — SureMap reports a *list* of candidate locations rather than a posteri
 
 ---
 
-## How it works
+### How it works
 
 **Divide and merge.** For a read `R` and edit budget `d`, split `R` into halves `R₁R₂`. Any
 alignment of `R` within `d` edits must align one half within `⌊d/2⌋` edits, because the edits
@@ -169,7 +228,7 @@ instead of clipping it.
 
 ---
 
-## Benchmarks
+### Benchmarks
 
 The numbers below are **from the paper**, not re-measured in this repository.
 
@@ -250,6 +309,9 @@ strictest thresholds (`v ≤ 0.2` and `v ≤ 0.15`).
 
 ### Variant calling on real data
 
+*Note: the chromosome-11 example from this analysis was re-examined with the 30× data that later
+became available and proved to be a mitochondrial-copy artefact; see `paper/suremap2.pdf`, section 3.5.*
+
 Sample SRR099983 from the 1000 Genomes Project. BWA-MEM and Bowtie2 (very-sensitive) together map
 95 % of the reads. Running SureMap with `-u` over the remaining ~12 M reads placed 2.5 % of them
 (~300 000 reads), and those reads cluster: VCFtools at depth ≥ 8 and quality > 80 calls **500 new
@@ -257,7 +319,7 @@ variants** that neither mapper had the coverage to support.
 
 ---
 
-## Repository layout
+### Repository layout
 
 ```
 src/
@@ -295,7 +357,7 @@ for the maximum of 40.
 `tests/run_tests.sh` covers every algorithm end to end, including a multi-threaded run, and checks
 that reads land where they were simulated from.
 
-## Testing
+### Testing
 
 `tests/` builds a small synthetic genome, indexes it without needing pSAscan or libdivsufsort,
 simulates reads whose true position is encoded in the read name, and checks that the aligner
@@ -305,14 +367,14 @@ places them there:
 make test
 ```
 
-## Known limitations
+### Known limitations
 
 - `long` shuffles its seed order from a clock-seeded RNG, so its output varies between runs.
   `short` and `hard` are deterministic and produce identical output at any `-t`.
 - MAPQ is not computed; every aligned record reports 255.
 - Paired-end reads are not supported; mates must be aligned separately.
 
-## Availability
+### Availability
 
 SureMap is released under the MIT/X11 license. The latest source is at
 <https://github.com/MohammadJRS/SureMap/>.
