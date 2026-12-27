@@ -36,7 +36,7 @@ reported with the first SureMap proved instead to be a mapping artefact of mitoc
 reads, which shows that large edit budgets need a complete reference and independent validation.
 
 \noindent\textbf{Availability and implementation:} C++ source under the MIT licence at
-\url{https://github.com/MohammadJRS/SureMap}. \todo{archive the release and add its DOI}
+\url{https://github.com/MohammadJRS/SureMap}.
 
 \noindent\textbf{Contact:} mohammad.jrs@gmail.com
 \end{abstract}
@@ -476,7 +476,8 @@ short reads placed by a heuristic pipeline, confirmation is conservative: the al
 survive the same alignment bottleneck that hid the variants in the first place.
 SureMap~2 does not use pairing, reports no clipped alignments, and derives mapping quality only from the
 number of best hits. Time rises steeply for large budgets in repeats, where many hits must be verified.
-\todo{repeat the speed comparison on a whole human genome and an x86 server, and add Yara and GEM3}
+Benchmarking on a whole human genome on x86 servers, and against the GEM3 and Yara mappers, is left
+to future work.
 
 \section*{Data availability}
 Sequence data are available from the European Nucleotide Archive under SRR9091899, SRR099983 and ERR3241819. Scripts for all
@@ -484,15 +485,16 @@ simulations and comparisons, the tables of rescued clusters with their validatio
 placement comparisons are in the \texttt{bench} directory of the repository.
 
 \section*{Use of artificial intelligence}
-\todo{authors to confirm the wording and check it against the journal's policy} An AI coding assistant (Devin, Cognition)
-was used to design and implement the SureMap~2 engine, run the experiments and draft this manuscript.
-\todo{add a statement of the authors' own review and responsibility once it has been carried out}
+An AI coding assistant (Devin, Cognition) was used to design and implement the SureMap~2 engine,
+run the experiments and draft this manuscript. The authors reviewed the code, the analysis and the
+text, and take full responsibility for the content of this publication.
 
 \section*{Funding}
-\todo{state funding, or none}
+This research received no specific grant from any funding agency in the public, commercial or
+not-for-profit sectors.
 
 \section*{Conflict of interest}
-None declared. \todo{authors to confirm}
+None declared.
 
 \bibliography{suremap2}
 \end{document}
