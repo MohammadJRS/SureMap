@@ -29,7 +29,7 @@ On a 669~Mb human reference, SureMap~2 was 2.8--4.4 times as fast as Columba on 
 times as fast on eight, and returned the same best distances and locations for all 750\,000 reads compared.
 In simulated 76~bp data with 12 substitutions or indels clustered in 100~bp, it raised single-nucleotide
 variant recall from 73.5\% (minibwa) and 78.3\% (strobealign) to 88.6\%; with 150~bp reads there was no
-such advantage. Re-mapping 230 million 76~bp reads from the first SureMap study against a complete
+such advantage. Re-mapping 230 million 76~bp exome reads from the first SureMap study against a complete
 reference, with validation in independent 30$\times$ data of the same donor, confirmed 601 clusters of
 substitutions, of which 82 are absent from the donor's phased 1000 Genomes panel. A variant cluster
 reported with the first SureMap proved instead to be a mapping artefact of mitochondrial
@@ -132,7 +132,7 @@ containing diverged tandem copies, dinucleotide and homopolymer repeats and runs
 
 \textbf{Speed.} The reference was GRCh38 chromosomes 1--3 (669~Mb without N). We simulated three sets of
 200\,000 150~bp reads with 1, 3 and 5\% edits, of which 10\% were indels, and took 150\,000 real 151~bp
-reads from run SRR9091899 (NovaSeq~6000). The real reads came from the beginning of the file, after
+reads from run SRR9091899 \citep{srr9091899data} (NovaSeq~6000). The real reads came from the beginning of the file, after
 skipping 45\,000 reads. As they are from a whole genome, some originate outside the reference. We
 ran Columba 2.0.3 (commit c2f17fc) in its all-best mode at 95\% identity, and SureMap~2 with the same
 budget, five times each. We report the median mapping time logged by each tool, excluding index loading.
@@ -147,8 +147,9 @@ donor with 0.3\% substitution errors, at 20$\times$ (76~bp) and 30$\times$ (150~
 SureMap~2 mapped the mates separately. One simple caller was used for all: MAPQ at least 10, depth at least 8 and
 alternative fraction at least 0.5. Recall is measured over SNVs.
 
-\textbf{Rescue in a human genome.} We re-analysed run SRR099983 (Illumina HiSeq~2000, $2\times76$~bp,
-114.9 million pairs), the data of the first SureMap study. The reference was the GRCh38 no-alt analysis set
+\textbf{Rescue in a human genome.} We re-analysed run SRR099983 \citep{srr099983data}, the data of the first
+SureMap study: whole-exome sequencing of donor HG01095 (Illumina HiSeq~2000, $2\times76$~bp, 114.9 million
+pairs). The reference was the GRCh38 no-alt analysis set
 with the hs38d1 decoy, which includes the mitochondrial genome. As the index of the whole genome does not fit
 in 16~GB, the reference was cut into six parts small enough to index; because SureMap~2 is exact on each part,
 merging the per-part results by distance gives the same best locations as one index would. Reads carrying many
@@ -157,7 +158,8 @@ any reference location was set aside. The remaining reads were mapped with a bud
 whose best location was more than two edits closer than any other, in any part, were kept, with duplicate reads removed.
 A substitution was called where at least eight reads agreed on the same alternative base, starting at
 at least three distinct positions and making up at least 80\% of the reads covering the site; calls within
-100~bp of one another were grouped into clusters. Every call was then tested in ERR3241819, a 30$\times$ whole-genome CRAM of the same donor from
+100~bp of one another were grouped into clusters. Every call was then tested in ERR3241819 \citep{err3241819data}, a 30$\times$ PCR-free whole-genome CRAM
+of the same donor from
 the 1000 Genomes high-coverage project \citep{nygc}: it is \emph{confirmed} if at least three reads, and at least
 10\% of the depth, carry the alternative, \emph{absent} if fewer than two of at least ten reads do, and
 \emph{unclear} otherwise. The same calls were compared with the donor's genotypes in the phased panel of that
@@ -480,7 +482,8 @@ Benchmarking on a whole human genome on x86 servers, and against the GEM3 and Ya
 to future work.
 
 \section*{Data availability}
-Sequence data are available from the European Nucleotide Archive under SRR9091899, SRR099983 and ERR3241819. Scripts for all
+Sequence data are available from the European Nucleotide Archive under SRR9091899, SRR099983 and
+ERR3241819 \citep{srr9091899data,srr099983data,err3241819data}. Scripts for all
 simulations and comparisons, the tables of rescued clusters with their validation and panel status, and the
 placement comparisons are in the \texttt{bench} directory of the repository.
 
