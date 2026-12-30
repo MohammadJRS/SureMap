@@ -210,7 +210,7 @@ int usage() {
 	             "  -x INT    also report hits up to INT edits above the best [0]\n"
 	             "  -c INT    heuristic mode: skip searches needing more than INT verifications [0 = lossless]\n"
 	             "  -k INT    maximum alignments reported per read [1]\n"
-	             "  -a        report every alignment found\n"
+	             "  -a        report every locus found\n"
 	             "  -o FILE   output SAM [stdout]\n";
 	return 1;
 }
