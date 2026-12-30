@@ -15,7 +15,7 @@ SureMap 2 is described in:
 > Manuscript in preparation.
 
 Source and evaluation scripts are archived at
-<https://doi.org/10.5281/zenodo.25793191>.
+<https://doi.org/10.5281/zenodo.25794193>.
 
 It supersedes the original SureMap (2017) for short reads, which is preserved below as
 [legacy](#legacy-suremap-2017).
