@@ -1,8 +1,9 @@
 /**
  * @file    mapper.h
  *
- * Lossless all-best mapping of one read: every reference location at the
- * smallest edit distance d <= maxEdits, on both strands.
+ * Lossless mapping of one read: the smallest edit distance d <= maxEdits
+ * and the loci that attain it, on both strands. Nearby same-strand hits
+ * are collapsed to one locus.
  *
  * Any string absent from the reference must contain an edit in every
  * occurrence of the read. Cutting the read greedily into minimal absent

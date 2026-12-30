@@ -1,17 +1,21 @@
 # SureMap 2
 
-SureMap 2 is a **lossless all-best short-read mapper**: for every read it reports *every* reference
-location at the smallest edit distance within a chosen budget, on both strands — a guarantee that
-seed-and-extend mappers do not give. It is typically faster than Columba, the best existing lossless
-mapper, because most of the search never happens: the read is cut greedily into substrings that are
-absent from the reference, each proving one edit must be present, and usually only one rare remaining
-piece has to be located and verified.
+SureMap 2 is a **lossless short-read mapper**: for every read it reports the smallest edit distance
+within a chosen budget, and the loci that attain it, on both strands — a guarantee that
+seed-and-extend mappers do not give. Nearby same-strand hits whose starts differ by at most the
+edit count, or that share an end, are reported once as one locus. It is typically faster than
+Columba, the best existing lossless mapper, because most of the search never happens: the read is
+cut greedily into substrings that are absent from the reference, each proving one edit must be
+present, and usually only one rare remaining piece has to be located and verified.
 
 SureMap 2 is described in:
 
 > MohammadJavad Rezaei Seraji and Seyed Abolfazl Motahari.
 > *SureMap 2: fast lossless short-read mapping by absent-substring partitioning.*
-> Manuscript in preparation; see `paper/suremap2.pdf` in this repository.
+> Manuscript in preparation.
+
+Source and evaluation scripts are archived at
+<https://doi.org/10.5281/zenodo.25793191>.
 
 It supersedes the original SureMap (2017) for short reads, which is preserved below as
 [legacy](#legacy-suremap-2017).
@@ -36,20 +40,22 @@ make suremap
 | `-x <int>` | also report hits up to this many edits above the best | 0 |
 | `-c <int>` | heuristic mode: skip searches needing more than this many verifications | 0 = lossless |
 | `-k <int>` | maximum alignments reported per read | 1 |
-| `-a` | report every alignment found | off |
+| `-a` | report every locus found | off |
 | `-o <file>` | output SAM | stdout |
 
 Reads may be FASTA or FASTQ, optionally gzipped; the reference may be gzipped. Output is SAM with
-CIGARs and `NM` tags; overlapping alignments of the same locus are reported once.
+CIGARs and `NM` tags. Nearby same-strand hits of the same locus are reported once. `-c` caps
+candidate verifications and makes that run heuristic.
 
 ## Correctness and evaluation
 
 `make test` runs a brute-force check of the engine against exhaustive dynamic programming on a
-synthetic genome, plus the legacy smoke tests. The full evaluation — speed against Columba, accuracy
-against minibwa, minimap2 and strobealign, recall on densely clustered variation, and the genome-wide
-rescue analysis of SRR099983 — is in `paper/suremap2.tex` (and the compiled `paper/suremap2.pdf`);
-the scripts and result tables are in `bench/`, including `bench/results/` with the rescued-cluster
-tables.
+synthetic genome, plus the legacy smoke tests. The brute-force check requires each optimal end to
+lie near a reported locus; it does not require every combinatorial start in a tandem repeat.
+The evaluation scripts and result tables — speed against Columba, accuracy against minibwa,
+minimap2 and strobealign, recall on densely clustered variation, the genome-wide rescue analysis
+of SRR099983, and the NA18989 assembly comparison — are in `bench/`, including `bench/results/`
+with the rescued-cluster tables.
 
 ## How it works
 
@@ -66,6 +72,9 @@ See `src/exact/mapper.h` and the paper for details.
 
 - Single-end only; reads with many edits in long repeats can still be slow, since many hits must be
   verified.
+- Nearby same-strand hits are collapsed to one locus, so a tandem repeat may not list every
+  optimal start.
+- `-c` is an optional heuristic cap on verifications; the default `-c 0` is lossless.
 - Alignments never cross a non-ACGT reference base (runs of N are cut out of the index).
 - MAPQ is a simple function of the number of best hits, not a calibrated probability.
 - The index takes about 5.9 bytes per base: a whole human genome needs roughly 18 GB, so on smaller
@@ -79,7 +88,7 @@ See `src/exact/mapper.h` and the paper for details.
 src/exact/     the SureMap 2 engine (mapper.cpp, extend.h, index.cpp, packed.h)
 tests/         smoke tests and the brute-force correctness check
 bench/         all evaluation scripts; bench/results/ has the raw tables
-paper/         the manuscript, figure data and cover-letter draft
+paper/         figure data used by the evaluation
 src/align/     legacy SureMap 2017 aligner (see below)
 psascan_src/   vendored pSAscan for the legacy indexer, unmodified
 ```
@@ -310,7 +319,7 @@ strictest thresholds (`v ≤ 0.2` and `v ≤ 0.15`).
 ### Variant calling on real data
 
 *Note: the chromosome-11 example from this analysis was re-examined with the 30× data that later
-became available and proved to be a mitochondrial-copy artefact; see `paper/suremap2.pdf`, section 3.5.*
+became available and proved to be a mitochondrial-copy artefact.*
 
 Sample SRR099983 from the 1000 Genomes Project. BWA-MEM and Bowtie2 (very-sensitive) together map
 95 % of the reads. Running SureMap with `-u` over the remaining ~12 M reads placed 2.5 % of them
