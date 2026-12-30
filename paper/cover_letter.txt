@@ -36,13 +36,13 @@ in simulation, and a simulation contains no homeless sequence, the property whos
 real data.
 
 The software is open source under the MIT licence at https://github.com/MohammadJRS/SureMap, and the
-submission version is archived at https://doi.org/10.5281/zenodo.25701451, together with test data.
+code and evaluation archive is at https://doi.org/10.5281/zenodo.25793191.
 Scripts reproducing every experiment and figure are in the bench directory of the repository.
-A preprint of this work has been posted on bioRxiv [DOI: fill in when posted].
+Nearby same-strand hits are reported once as one locus.
 
 Use of artificial intelligence: in accordance with the journal's policy we disclose that an AI
-coding assistant (Devin, Cognition) was used to implement the software and run the experiments
-under the authors' direction. The authors wrote the manuscript; the assistant reviewed the draft.
+coding assistant (Devin, Cognition) was used to design and implement the SureMap 2 engine and to
+run the experiments. The authors wrote the manuscript; the assistant reviewed the draft.
 The authors take full responsibility for the content of this publication.
 
 We declare no conflict of interest. This manuscript is not under consideration elsewhere.

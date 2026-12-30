@@ -12,7 +12,8 @@ SureMap 2 is described in:
 
 > MohammadJavad Rezaei Seraji and Seyed Abolfazl Motahari.
 > *SureMap 2: fast lossless short-read mapping by absent-substring partitioning.*
-> Manuscript in preparation.
+> Manuscript in preparation; see `paper/suremap2.pdf` and the Bioinformatics submission
+> files `paper/bioinformatics_suremap2.pdf` and `paper/bioinformatics_supplement.pdf`.
 
 Source and evaluation scripts are archived at
 <https://doi.org/10.5281/zenodo.25793191>.
@@ -52,10 +53,11 @@ candidate verifications and makes that run heuristic.
 `make test` runs a brute-force check of the engine against exhaustive dynamic programming on a
 synthetic genome, plus the legacy smoke tests. The brute-force check requires each optimal end to
 lie near a reported locus; it does not require every combinatorial start in a tandem repeat.
-The evaluation scripts and result tables — speed against Columba, accuracy against minibwa,
-minimap2 and strobealign, recall on densely clustered variation, the genome-wide rescue analysis
-of SRR099983, and the NA18989 assembly comparison — are in `bench/`, including `bench/results/`
-with the rescued-cluster tables.
+The evaluation is described in `paper/suremap2.tex` and the Bioinformatics manuscript
+`paper/bioinformatics_suremap2.tex`. The scripts and result tables — speed against Columba,
+accuracy against minibwa, minimap2 and strobealign, recall on densely clustered variation,
+the genome-wide rescue analysis of SRR099983, and the NA18989 assembly comparison — are in
+`bench/`, including `bench/results/` with the rescued-cluster tables.
 
 ## How it works
 
@@ -88,7 +90,7 @@ See `src/exact/mapper.h` and the paper for details.
 src/exact/     the SureMap 2 engine (mapper.cpp, extend.h, index.cpp, packed.h)
 tests/         smoke tests and the brute-force correctness check
 bench/         all evaluation scripts; bench/results/ has the raw tables
-paper/         figure data used by the evaluation
+paper/         manuscript, supplement, figure data and cover letter
 src/align/     legacy SureMap 2017 aligner (see below)
 psascan_src/   vendored pSAscan for the legacy indexer, unmodified
 ```
@@ -319,7 +321,7 @@ strictest thresholds (`v ≤ 0.2` and `v ≤ 0.15`).
 ### Variant calling on real data
 
 *Note: the chromosome-11 example from this analysis was re-examined with the 30× data that later
-became available and proved to be a mitochondrial-copy artefact.*
+became available and proved to be a mitochondrial-copy artefact; see `paper/suremap2.pdf`.*
 
 Sample SRR099983 from the 1000 Genomes Project. BWA-MEM and Bowtie2 (very-sensitive) together map
 95 % of the reads. Running SureMap with `-u` over the remaining ~12 M reads placed 2.5 % of them

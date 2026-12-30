@@ -22,24 +22,23 @@
 distance of a read, a guarantee that seed-and-extend mappers do not give. The guarantee is costly, and
 becomes more so as the number of edits grows.
 
-\noindent\textbf{Results:} We present SureMap~2, a lossless all-best mapper for short reads. A read is cut
+\noindent\textbf{Results:} We present SureMap~2, a lossless short-read mapper for the smallest edit
+distance and the loci that attain it. A read is cut
 greedily into substrings absent from the reference; each must contain an edit, so their number bounds the
 distance from below and usually one rare piece remains to verify. On the whole human genome it was
 1.7--5.0 times as fast as Columba on one thread, the advantage growing with divergence, and 4.9--12 times
-as fast at 32 threads, agreeing with Columba on the best distances and locations of the 750\,000 reads
+as fast at 32 threads, agreeing with Columba on the best distances of the 750\,000 reads
 compared.
 Whether exactness recovers lost variation is a separate question, tested against donor NA18989's own
-phased assembly under rules fixed in advance: it does not. Of clusters reported by lossless mapping,
+phased assembly under rules fixed in advance. Of clusters reported by lossless mapping,
 14.7\% are true against 54.6\% for bwa-mem at quality 20, and unfiltered bwa-mem finds more true clusters
 at 3.4 times the precision; the complete T2T-CHM13 reference absorbs only one difficult read in eighteen.
-In reads simulated from the donor's assembly, lossless mapping never outplaces bwa-mem at any divergence:
+In reads simulated from the donor's assembly, lossless mapping does not outplace bwa-mem at any divergence:
 real divergence clusters in indels that spare exact anchors, while substitution-dense spans are repetitive
-sequence no algorithm can place uniquely. Lossless mapping is a fast exactness guarantee, not a rescue
-mechanism---the bottleneck in recovering variation from difficult reads is reference representation, not
-mapping heuristics.
+sequence. Lossless mapping is a fast exactness guarantee for auditing mappers.
 
 \noindent\textbf{Availability and implementation:} C++ source under the MIT licence at
-\url{https://github.com/MohammadJRS/SureMap}, archived at \url{https://doi.org/10.5281/zenodo.25701451}.
+\url{https://github.com/MohammadJRS/SureMap}, archived at \url{https://doi.org/10.5281/zenodo.25793191}.
 
 \noindent\textbf{Contact:} mohammad.jrs@gmail.com
 \end{abstract}
@@ -156,7 +155,7 @@ gave consistent ratios.
 
 \textbf{Accuracy.} On the simulated sets we also ran minibwa (commit 18bd00a), minimap2 \citep{minimap2} (commit 9bbf994) and
 strobealign 0.17.0 with short-read defaults. A read is correct if its primary alignment starts within 100~bp of its origin.
-On the whole-genome x86 server the simulated sets were additionally mapped with GEM3 \citep{gemmapper} at a 5\%
+On the whole-genome x86 server the simulated sets were additionally mapped with GEM3 \citep{gem} at a 5\%
 edit distance. We also attempted to include Yara 1.0.7 \citep{yara,yarathesis}; its indexer terminated abnormally during
 suffix array construction on the GRCh38 set in three attempts, the last with its documented requirement of
 25 times the reference size in temporary disk satisfied, and it is excluded.
@@ -757,10 +756,13 @@ SureMap~2 does not use pairing, reports no clipped alignments, and derives mappi
 number of best hits. Time rises steeply for large budgets in repeats, where many hits must be verified.
 
 \section*{Data availability}
-Sequence data are available from the European Nucleotide Archive under SRR9091899, SRR099983 and
-ERR3241819 \citep{srr9091899data,srr099983data,err3241819data}. Scripts for all
+Sequence data are available from the European Nucleotide Archive under SRR9091899, SRR099983,
+ERR3241819 and SRR112296 \citep{srr9091899data,srr099983data,err3241819data,srr112296data}; the NA18989
+assembly is from the Human Genome Structural Variation Consortium \citep{hgsvc} and T2T-CHM13 from
+\citep{chm13}. Scripts for all
 simulations and comparisons, the tables of rescued clusters with their validation and panel status, and the
-placement comparisons are in the \texttt{bench} directory of the repository.
+placement comparisons are in the \texttt{bench} directory of the repository. The software is archived at
+\url{https://doi.org/10.5281/zenodo.25793191}.
 
 \section*{Use of artificial intelligence}
 An AI coding assistant (Devin, Cognition) was used to design and implement the SureMap~2 engine
