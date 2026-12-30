@@ -1,6 +1,6 @@
 # SureMap 2 benchmark results
 
-Files referenced by the paper (see `paper/`).
+Result tables from the SureMap 2 evaluation.
 
 ## Speed and simulation benchmarks
 

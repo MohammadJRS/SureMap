@@ -11,6 +11,10 @@ paper/*.log
 paper/*.out
 paper/*.bbl
 paper/*.blg
+paper/*.tex
+paper/*.pdf
+paper/*.bib
+paper/*.txt
 .DS_Store
 .vscode/
 __pycache__/
