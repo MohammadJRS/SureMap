@@ -1,0 +1,58 @@
+Dear Editors,
+
+We submit "SureMap 2: fast lossless short-read mapping by absent-substring partitioning"
+for consideration as an Original Paper in Bioinformatics.
+
+We believe the paper is well suited to the journal. Bioinformatics is where the read-mapping
+methods the field uses have been published, from BWA-MEM to minimap2 and strobealign, and this
+manuscript is in direct conversation with that literature: it concerns exactly the guarantee
+those heuristic mappers do not give. Most short-read mappers look for seeds and align around the
+best chains, and do not guarantee that the location reported is the closest one. Lossless mappers
+give that guarantee, but at a cost that grows steeply with the edit budget. SureMap 2 reduces that
+cost with a simple idea: a read is cut greedily into substrings that are absent from the reference;
+each absent piece proves one edit, so their number bounds the edit distance from below, and in the
+common case only one rare remaining piece must be located and verified. Against the whole human genome
+SureMap 2 is 1.7-5.0 times as fast as Columba, the fastest lossless mapper we are aware of, on one
+thread, the advantage growing with the error rate, and 4.9-12 times as fast at 32 threads, where Columba's
+scaling breaks down, while agreeing with Columba on the best distances of all 750,000 reads compared.
+
+The biological premise behind lossless mapping is that reads which heuristic mappers lose carry
+real variation that exactness would recover. The manuscript tests that premise directly, and the
+test is its second contribution. In donor NA18989, whose phased assembly provides an independent
+truth for nearly every locus, we compared a lossless rescue caller against bwa-mem under analysis
+rules fixed in writing before any result was seen. On that pipeline, 14.7% of the clusters reported
+from lossless mapping are true against 54.6% for filtered bwa-mem. SureMap 2 found 1,118 true
+clusters against 1,074 for filtered bwa-mem, including 304 that filtered bwa-mem missed, but those
+extras arrive with thousands of false clusters. Unfiltered bwa-mem finds more true clusters in
+absolute numbers at 3.4 times the precision. Repeating the test against T2T-CHM13 sharpens the
+result: missing reference sequence accounts for under 6% of the difficult reads. Walking the
+assembly alignment, windows of dense divergence with an intact homologous home cover only about 1%
+of the alignable human genome. In 20 million reads simulated from the donor's own assembly,
+correct-placement rates of lossless mapping and bwa-mem are indistinguishable at every divergence
+level. Re-analysis of the first SureMap study supports the same caution, and we withdraw a 2017
+example cluster as a mapping artefact of mitochondrial reads. We believe this audit is of
+independent value to the journal's readers: rescue claims in the mapping literature are evaluated
+in simulation, and a simulation contains no homeless sequence, the property whose absence dominates
+real data.
+
+The software is open source under the MIT licence at https://github.com/MohammadJRS/SureMap, and the
+submission version is archived at https://doi.org/10.5281/zenodo.25701451, together with test data.
+Scripts reproducing every experiment and figure are in the bench directory of the repository.
+A preprint of this work has been posted on bioRxiv [DOI: fill in when posted].
+
+Use of artificial intelligence: in accordance with the journal's policy we disclose that an AI
+coding assistant (Devin, Cognition) was used to implement the software and run the experiments
+under the authors' direction. The authors wrote the manuscript; the assistant reviewed the draft.
+The authors take full responsibility for the content of this publication.
+
+We declare no conflict of interest. This manuscript is not under consideration elsewhere.
+
+Possible reviewers, all experts in read mapping and approximate string matching:
+- Knut Reinert (Freie Universitaet Berlin; Masai, SeqAn)
+- Can Alkan (Bilkent University; read mapping and genome variation)
+- Gregory Kucherov (CNRS/LIGM; approximate string matching)
+
+Sincerely,
+MohammadJavad Rezaei Seraji, on behalf of the authors
+Department of Computer Engineering, Sharif University of Technology, Tehran, Iran
+mohammad.jrs@gmail.com

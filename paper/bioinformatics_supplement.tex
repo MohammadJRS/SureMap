@@ -1,0 +1,171 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amsthm,booktabs,natbib,setspace}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage{caption}
+\captionsetup{labelformat=empty}
+\newtheorem{lemma}{Lemma}
+\bibliographystyle{plainnat}
+\title{Supplementary material for: SureMap 2\\fast lossless short-read mapping by absent-substring partitioning}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+\section{Rescue in the 2017 exome data: full protocol and validation detail}\label{s1}
+\paragraph{Protocol.} Run SRR099983 (donor HG01095, HiSeq~2000, $2\times76$~bp, 114.9 million pairs) was
+mapped against the GRCh38 no-alt analysis set with the hs38d1 decoy, which includes the mitochondrial
+genome. As the whole-genome index does not fit in 16~GB, the reference was cut into six parts small enough
+to index; because SureMap~2 is exact on each part, merging the per-part results by distance gives the same
+best locations as one index would. Reads carrying many unknown bases or low-complexity sequence were
+discarded (18\%). Of the rest, every read within three edits of any reference location was set aside. The
+remaining reads were mapped with a budget of ten edits and a cap of 1\,000 verifications per read, so
+that pass is heuristic in the hardest cases. Only reads whose best location was more than
+two edits closer than any other, in any part, were kept, with duplicate reads removed. A substitution was
+called where at least eight reads agreed on the same alternative base, starting at at least three distinct
+positions and making up at least 80\% of the reads covering the site; calls within 100~bp of one another
+were grouped into clusters.
+
+\paragraph{Validation.} Every call was tested in ERR3241819, a 30$\times$ PCR-free whole-genome CRAM of the
+same donor from the 1000 Genomes high-coverage project: \emph{confirmed} if at least three reads, and at
+least 10\% of the depth, carry the alternative, \emph{absent} if fewer than two of at least ten reads do,
+\emph{unclear} otherwise. Of the 19\,145 calls, 6\,992 confirmed (37\%), 11\,093 were absent and 1\,060
+unclear. Confirmation depended strongly on depth in the confirming data: where depth exceeded 60, about
+nine of ten calls confirmed, but such depth is itself a symptom of reads piled up from several copies, so
+these confirmations are not credible evidence of variation and were excluded; at normal depth (10--60
+reads) 30\% confirmed. The validation itself is consistent: at normal depth, 99.7\% of the calls that the
+phased panel reports for this donor were confirmed in the independent reads. None of the panel-absent
+clusters is mitochondrial in origin: the alternative haplotypes match chrM no better than 67\%, where a
+nuclear copy of mitochondrial DNA would exceed 90\%. Of the 82 panel-absent clusters, seven are
+contradicted rather than absent---the panel types those positions in this donor but never with the
+confirmed alternative---and fourteen could not be compared (eleven on the sex chromosomes, three with
+incomplete panel queries).
+
+\paragraph{Origin probing.} For every 31-mer covering a called substitution, with all calls of its cluster
+applied, we searched both strands of the GRCh38 set and of T2T-CHM13~v2.0. A cluster counts as found if
+every one of its substitutions is covered by at least one 31-mer that occurs. The matching locus in
+T2T-CHM13 was located with unique flanking 31-mers, and a sequence within 50~kb of it counted as being at
+that locus. We also listed structural variants shorter than 20~kb that the 1000 Genomes short-read callset
+reports in this donor within 200~bp of a cluster. Of the 82 panel-absent clusters, the called sequence of
+15 occurs elsewhere in GRCh38 (five within 5~kb), for 21 it occurs in T2T-CHM13 only away from the matching
+locus (against 3 of the 465 panel-known clusters), and the donor has a reported structural variant near 19
+(against 4 of 465). At least one sign is present for 42 of the 82; they are warnings, not proof---gene
+conversion can copy sequence to a new place. For 17 of the remainder T2T-CHM13 carries the called sequence
+at the matching locus, and for 23 we found no evidence either way; several lie in HLA, KIR and TRB, where
+long reads of this donor would be needed.
+
+\paragraph{Heuristic support at panel-absent positions.} Bwa-mem, minibwa and strobealign aligned the same
+6.8 million difficult reads against the same reference. Only 3--5\% were entirely unmapped, but 45--47\% of
+alignments were clipped by at least ten bases and 1.4--2.7 million reads were reported at mapping quality
+below ten. At 23\% of the panel-absent positions minibwa does not reach even three supporting reads at any
+quality. Of the 82 clusters, 27 have weak well-mapped evidence at most of their positions, against 10 of
+the 465 panel-known clusters. The three-edit scan of both read files took 38 minutes in total.
+
+\section{Controlled comparison in NA18989: full protocol}\label{s2}
+Discovery reads were run SRR112296 (1000 Genomes phase~3, whole-exome, HiSeq~2000, $2\times76$~bp, 156.3
+million pairs after the project's own read filter). Filtering, mapping with a budget of ten edits and
+calling were exactly as in Section~\ref{s1}. Every cluster was scored against the phased Verkko assembly of
+NA18989: every 31-mer covering a called substitution, with all calls of its cluster applied, was searched
+in both haplotypes, and the matching locus was located from unique flanking 31-mers. A cluster is
+\emph{true} if every substitution is covered by a 31-mer at the matching locus, \emph{misplaced} if every
+substitution is covered but only away from it, \emph{false} otherwise, and \emph{unplaced} if the locus
+cannot be found at all; unplaced clusters (57, 43 and 159 on GRCh38 and 17, 4 and 20 on T2T-CHM13, in the
+order of the pipelines of the main table) are excluded from precision. Because a structural variant can be
+written as substitutions, we measured net insertion or deletion within 400~bp of the cluster between unique
+anchoring 31-mers on the haplotype carrying the called alleles. For the T2T-CHM13 repetition, reads that
+T2T-CHM13 matches within three edits were counted, and the remaining doubly difficult reads were mapped,
+called and scored in the same way in T2T-CHM13 coordinates. Divergence along the assembly--GRCh38 minimap2
+alignment (\texttt{-x asm5 --eqx}) was counted as edit operations per 76~bp window of donor sequence:
+88.8\% of the alignable assembly is identical to the reference over 76~bp, 96.3\% differs by at most one
+edit, and windows with eight or more edits cover 0.93\%. Of the true clusters on GRCh38, 814 are shared
+between the lossless and filtered bwa-mem pipelines when two clusters are treated as the same locus if
+they start at the same coordinate on the same chromosome. The ten-edit mapping used the same
+1\,000-verification cap as Section~\ref{s1}. The divergence simulation used that cap as well.
+
+\section{Proofs of the partitioning lemmas}\label{s3}
+\begin{lemma} Every occurrence of $R$ in $T$ has at least $z$ edits, where $z$ is the number of absent
+pieces.\end{lemma}
+\begin{proof} The pieces are disjoint substrings of the read. If an alignment of the read to a reference
+substring left one piece entirely unchanged---same characters in the same order with no edit inside
+it---that piece would occur verbatim in $T$, contradicting its absence. Each piece therefore contains at
+least one edit position of its own, and positions in distinct pieces are distinct, so the edit count is at
+least $z$.\end{proof}
+
+\begin{lemma} Let $R$ be partitioned into $s+1$ pieces. Every occurrence with at most $s$ edits contains
+at least one piece unchanged.\end{lemma}
+\begin{proof} Edits have unit cost, so every edit operation touches exactly one position of the read:
+a substitution or a deletion removes or replaces one base, which belongs to exactly one piece, and an
+insertion falls between two adjacent positions. If a piece carried no edit position it appears verbatim
+in the reference substring: its characters are present, identical and contiguous, because nothing inside
+it was substituted or deleted and no inserted material interrupts it. An insertion placed exactly on a
+piece boundary interrupts neither neighbour. Every edit therefore disturbs at most one piece, so at most
+$s$ of the $s+1$ pieces are disturbed and at least one is unchanged.\end{proof}
+
+\begin{lemma} Let $R$ be partitioned into pieces $P_0,\dots,P_s$ and aligned with at most $s$ edits. There
+is an unchanged piece $P_i$ such that, for every $n\ge1$ with $i+n\le s$, pieces $P_{i+1},\dots,P_{i+n}$
+contain at most $n$ edits in total.\end{lemma}
+\begin{proof} Let $x_j$ be the number of edits in $P_j$ and $S_j=\sum_{l<j}(x_l-1)$, so $S_0=0$ and
+$S_{s+1}\le-1$. Let $i$ be the last index at which $S$ is maximal; then $i\le s$. For every $n\ge0$ with
+$i+n\le s$, $S_{i+n+1}-S_i\le-1$, hence $x_i+\dots+x_{i+n}\le n$. The case $n=0$ gives $x_i=0$, and the
+other cases give the claim.\end{proof}
+
+\section{Clustered-variant simulation: full recall table}
+\begin{table}[h]
+\caption{SNV recall (\%) by number of variants per 100~bp window, 76~bp reads at 20$\times$, and
+false SNV calls. BG: background SNVs.}
+\centering\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lrrrrrrrrr}\toprule
+Mapper & BG & 2 & 4 & 6 & 8 & 10 & 12 & 15 & False\\\midrule
+minibwa & 96.4 & 95.8 & 96.2 & 95.5 & 93.4 & 89.4 & 73.5 & 46.8 & 303\\
+minimap2 & 96.4 & 95.7 & 95.3 & 89.5 & 73.8 & 59.3 & 45.0 & 29.6 & 190\\
+strobealign & 96.7 & 96.2 & 96.1 & 95.3 & 92.3 & 89.0 & 78.3 & 58.8 & 323\\
+SureMap 2, 8\% & 95.6 & 94.9 & 94.5 & 93.6 & 84.5 & 58.4 & 36.8 & 21.3 & 237\\
+SureMap 2, 14\% & 95.6 & 94.9 & 94.5 & 93.6 & 91.7 & 91.7 & 88.6 & 73.7 & 541\\
+minibwa + SureMap 2 & 96.6 & 96.1 & 96.3 & 95.9 & 94.4 & 94.4 & 90.7 & 73.3 & 487\\\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{Evidence surviving standard alignment at panel-absent positions}
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.68\textwidth, height=6cm,
+    xlabel={alternative reads required per position},
+    ylabel={positions meeting it (\%)},
+    xmin=0, xmax=20, ymin=0, ymax=105,
+    legend style={font=\small, draw=none, at={(0.98,0.75)}, anchor=east},
+    ymajorgrids, grid style={black!15},
+    axis line style={black!60},
+    every axis/.append style={font=\small},
+]
+\addplot[color=black, thick] table[x=t, y=suremap] {support_cumul.dat};
+\addplot[color=black, dashed, thick] table[x=t, y=bwamem] {support_cumul.dat};
+\addplot[color=black, dotted, thick] table[x=t, y=minibwa] {support_cumul.dat};
+\addplot[color=black!55, thick] table[x=t, y=strobealign] {support_cumul.dat};
+\legend{SureMap~2, bwa-mem (MAPQ$\ge$20), minibwa (MAPQ$\ge$20), strobealign (MAPQ$\ge$20)}
+\end{axis}
+\end{tikzpicture}
+\caption{\textbf{Supplementary Figure S1.} Evidence surviving standard alignment at the 318 substitution positions of the 82 panel-absent
+clusters. The alternative alleles were confirmed in independent data, but many reflect structural or
+paralogous differences rather than substitutions. SureMap~2
+has at least eight supporting reads at each, by the calling threshold. The other curves show how much
+of that evidence survives in well-mapped reads of the heuristic alignments. At the eight-read level
+used for calling here, usable evidence survives at fewer than half of the positions for all three
+mappers.}\label{figsupport}
+\end{figure}
+
+
+\section{The chr1 deletion cluster in the independent data}
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.86\textwidth]{igv_locus.png}
+\caption{\textbf{Supplementary Figure S2.} The same locus in the Integrative Genomics Viewer (chr1:36\,319\,700--36\,320\,150). Each grey
+bar is one read of the independent 30$\times$ data, mismatches against the reference are coloured, and the top
+track is the aligned depth. The dense, coordinated mismatches carried by a minority of the reads look like a divergent
+haplotype, but are the signature of a 90~bp deletion between similar repeat units.}\label{figpileup}
+\end{figure}
+
+\end{document}
