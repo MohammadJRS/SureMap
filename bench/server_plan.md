@@ -5,7 +5,9 @@ Estimated cost: $15-40 total. Estimated wall time: 1-2 days including setup.
 
 ## Machine
 
-- 32 GB RAM minimum (SureMap 2 index needs ~19 GB for GRCh38), 8+ vCPUs, x86_64.
+- 64 GB RAM minimum, 128 GB safer (building the SureMap 2 index of GRCh38 is estimated to peak at
+  ~41 GB; Columba is unmeasured), 8+ dedicated cores, ~300 GB disk, x86_64.
+- Run `server_setup.sh <dir>`, then `whole_genome.py <dir> check index reads speed others`.
   Examples: Hetzner CCX33 (~$0.10/h, 8 vCPU 32 GB), AWS c5.4xlarge spot,
   or a small dedicated box for a day. x86 is required because Columba and
   GEM3 have x86-specific code paths.

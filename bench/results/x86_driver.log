@@ -1,0 +1,139 @@
+[16884.035683] audit: type=1400 audit(1798579731.377:320): apparmor="DENIED" operation="mknod" class="file" profile="ubuntu_pro_esm_cache" name="/usr/lib/python3/dist-packages/uaclient/__pycache__/exceptions.cpython-312.pyc.139268170755504" pid=4349 comm="python3" requested_mask="c" denied_mask="c" fsuid=0 ouid=0
+[16884.048704] audit: type=1400 audit(1798579731.390:321): apparmor="DENIED" operation="mknod" class="file" profile="ubuntu_pro_esm_cache" name="/usr/lib/python3/dist-packages/uaclient/messages/__pycache__/__init__.cpython-312.pyc.139268169186864" pid=4349 comm="python3" requested_mask="c" denied_mask="c" fsuid=0 ouid=0
+[16884.050562] audit: type=1400 audit(1798579731.392:322): apparmor="DENIED" operation="mknod" class="file" profile="ubuntu_pro_esm_cache" name="/usr/lib/python3/dist-packages/uaclient/messages/__pycache__/urls.cpython-312.pyc.139268169186864" pid=4349 comm="python3" requested_mask="c" denied_mask="c" fsuid=0 ouid=0
+Architecture:                         x86_64
+CPU op-mode(s):                       32-bit, 64-bit
+Address sizes:                        45 bits physical, 48 bits virtual
+Byte Order:                           Little Endian
+CPU(s):                               32
+On-line CPU(s) list:                  0-31
+Vendor ID:                            GenuineIntel
+BIOS Vendor ID:                       GenuineIntel
+Model name:                           Intel(R) Xeon(R) CPU E5-2680 v4 @ 2.40GHz
+BIOS Model name:                      Intel(R) Xeon(R) CPU E5-2680 v4 @ 2.40GHz  CPU @ 2.2GHz
+BIOS CPU family:                      2
+CPU family:                           6
+Model:                                79
+Thread(s) per core:                   1
+Core(s) per socket:                   1
+Socket(s):                            32
+Stepping:                             1
+BogoMIPS:                             4794.44
+Flags:                                fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss syscall nx pdpe1gb rdtscp lm constant_tsc arch_perfmon nopl xtopology tsc_reliable nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch pti ssbd ibrs ibpb stibp fsgsbase tsc_adjust bmi1 avx2 smep bmi2 invpcid rdseed adx smap xsaveopt arat md_clear flush_l1d arch_capabilities
+Hypervisor vendor:                    VMware
+Virtualization type:                  full
+L1d cache:                            1 MiB (32 instances)
+L1i cache:                            1 MiB (32 instances)
+L2 cache:                             8 MiB (32 instances)
+L3 cache:                             1.1 GiB (32 instances)
+NUMA node(s):                         1
+NUMA node0 CPU(s):                    0-31
+Vulnerability Gather data sampling:   Not affected
+Vulnerability Itlb multihit:          KVM: Mitigation: VMX unsupported
+Vulnerability L1tf:                   Mitigation; PTE Inversion
+Vulnerability Mds:                    Mitigation; Clear CPU buffers; SMT Host state unknown
+Vulnerability Meltdown:               Mitigation; PTI
+Vulnerability Mmio stale data:        Mitigation; Clear CPU buffers; SMT Host state unknown
+Vulnerability Reg file data sampling: Not affected
+Vulnerability Retbleed:               Mitigation; IBRS
+Vulnerability Spec rstack overflow:   Not affected
+Vulnerability Spec store bypass:      Mitigation; Speculative Store Bypass disabled via prctl
+Vulnerability Spectre v1:             Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:             Mitigation; IBRS; IBPB conditional; STIBP disabled; RSB filling; PBRSB-eIBRS Not affected; BHI SW loop, KVM SW loop
+Vulnerability Srbds:                  Not affected
+Vulnerability Tsx async abort:        Not affected
+               total        used        free      shared  buff/cache   available
+Mem:              62           1          55           0           6          61
+Swap:              1           0           1
+Filesystem                         Size  Used Avail Use% Mounted on
+/dev/mapper/ubuntu--vg-ubuntu--lv  160G   11G  143G   7% /
+
+{'stage': 'check', 'jobs': 1, 'seconds': [3.72, 4.7, 3.46, 3.68, 4.42, 3.23, 3.29, 3.48], 'spread_percent': 45.5}
+{'stage': 'check', 'jobs': 8, 'seconds': [3.89, 4.0, 3.83, 4.16, 3.86, 3.84, 3.95, 3.96], 'spread_percent': 8.7}
+{'stage': 'check', 'steal_percent': 0.0}
+STAGE_DONE check 2026-12-29 21:50:48
+{'stage': 'index', 'tool': 'suremap_index', 'seconds': 673.0, 'peak_gb': 38.06}
+{'stage': 'index', 'tool': 'columba_index', 'seconds': 1533.4, 'peak_gb': 42.46}
+STAGE_DONE index 2026-12-29 22:27:35
+STAGE_DONE reads 2026-12-29 22:32:28
+{'stage': 'speed', 'reads': 'w_0.01', 'threads': 1, 'seconds': {'suremap': [12.0596, 12.2336, 12.6174, 12.4464, 12.4628], 'columba': [21.139089, 20.643372, 21.654952, 21.40752, 21.300098]}, 'median': {'suremap': 12.4464, 'columba': 21.300098}, 'ratio': 1.71, 'peak_gb': {'suremap': 13.51, 'columba': 11.52}}
+{'stage': 'speed', 'reads': 'w_0.01', 'threads': 8, 'seconds': {'suremap': [2.67424, 2.37279, 2.5849, 2.54288, 2.64872], 'columba': [4.958247, 2.752456, 4.908678, 5.357901, 4.750724]}, 'median': {'suremap': 2.5849, 'columba': 4.908678}, 'ratio': 1.9, 'peak_gb': {'suremap': 13.52, 'columba': 11.53}}
+identical                                     199980
+both unmapped                                 19
+B has extra locations                         1
+{'stage': 'agreement', 'reads': 'w_0.01', 'total': 200000, 'same': 199999, 'distance_differs': 0, 'only_suremap': 0, 'only_suremap_with_unknown_base': 0, 'only_columba': 1, 'only_columba_with_unknown_base': 1}
+{'stage': 'speed', 'reads': 'w_0.03', 'threads': 1, 'seconds': {'suremap': [20.6923, 20.2298, 21.8162, 20.8025, 21.2745], 'columba': [75.098527, 75.918018, 76.228851, 76.898634, 77.301209]}, 'median': {'suremap': 20.8025, 'columba': 76.228851}, 'ratio': 3.66, 'peak_gb': {'suremap': 13.49, 'columba': 11.52}}
+{'stage': 'speed', 'reads': 'w_0.03', 'threads': 8, 'seconds': {'suremap': [3.60661, 3.77123, 3.71802, 3.37457, 3.8331], 'columba': [10.366897, 10.687589, 10.500325, 10.362284, 10.448592]}, 'median': {'suremap': 3.71802, 'columba': 10.448592}, 'ratio': 2.81, 'peak_gb': {'suremap': 13.5, 'columba': 11.53}}
+identical                                     183664
+both unmapped                                 16336
+
+{'stage': 'agreement', 'reads': 'w_0.03', 'total': 200000, 'same': 200000, 'distance_differs': 0, 'only_suremap': 0, 'only_suremap_with_unknown_base': 0, 'only_columba': 0, 'only_columba_with_unknown_base': 0}
+{'stage': 'speed', 'reads': 'w_0.05', 'threads': 1, 'seconds': {'suremap': [19.5775, 18.9158, 19.3483, 19.1362, 19.6143], 'columba': [96.238095, 95.675348, 96.633355, 96.251033, 95.700347]}, 'median': {'suremap': 19.3483, 'columba': 96.238095}, 'ratio': 4.97, 'peak_gb': {'suremap': 13.47, 'columba': 11.52}}
+{'stage': 'speed', 'reads': 'w_0.05', 'threads': 8, 'seconds': {'suremap': [3.18874, 3.26845, 3.39849, 3.16843, 3.42093], 'columba': [11.828716, 11.943004, 12.029848, 11.845049, 11.798826]}, 'median': {'suremap': 3.26845, 'columba': 11.845049}, 'ratio': 3.62, 'peak_gb': {'suremap': 13.48, 'columba': 11.53}}
+identical                                     105593
+both unmapped                                 94407
+
+{'stage': 'agreement', 'reads': 'w_0.05', 'total': 200000, 'same': 200000, 'distance_differs': 0, 'only_suremap': 0, 'only_suremap_with_unknown_base': 0, 'only_columba': 0, 'only_columba_with_unknown_base': 0}
+{'stage': 'speed', 'reads': 'real150', 'threads': 1, 'seconds': {'suremap': [6.42701, 6.46614, 6.53149, 6.48754, 6.86714], 'columba': [15.923993, 15.320588, 16.37657, 15.568629, 15.309447]}, 'median': {'suremap': 6.48754, 'columba': 15.568629}, 'ratio': 2.4, 'peak_gb': {'suremap': 13.42, 'columba': 11.52}}
+{'stage': 'speed', 'reads': 'real150', 'threads': 8, 'seconds': {'suremap': [1.62871, 1.55656, 1.82596, 1.66075, 1.77388], 'columba': [2.354266, 2.436064, 2.427965, 2.35381, 2.472534]}, 'median': {'suremap': 1.66075, 'columba': 2.427965}, 'ratio': 1.46, 'peak_gb': {'suremap': 13.42, 'columba': 11.52}}
+identical                                     141747
+both unmapped                                 8253
+
+{'stage': 'agreement', 'reads': 'real150', 'total': 150000, 'same': 150000, 'distance_differs': 0, 'only_suremap': 0, 'only_suremap_with_unknown_base': 0, 'only_columba': 0, 'only_columba_with_unknown_base': 0}
+STAGE_DONE speed 2026-12-29 23:32:38
+{'stage': 'index', 'tool': 'gem_index', 'seconds': 1298.9, 'peak_gb': 26.82}
+FAILED (139): /root/wgfull/bin/yara_indexer ref.fa -o ref.yara -td ytmp
+see logs/yara_index.log
+YARA INDEX FAILED — continuing without yara
+{'stage': 'others', 'tool': 'suremap', 'reads': 'w_0.01', 'threads': 1, 'wall': [37.47378635406494, 34.34831428527832, 35.50206422805786], 'wall_100_reads': [49.95417809486389, 23.61835789680481, 22.578967571258545], 'mapping_seconds': 11.88, 'peak_gb': 13.51}
+{'stage': 'others', 'tool': 'suremap', 'reads': 'w_0.01', 'threads': 8, 'wall': [27.71020221710205, 26.89240312576294, 25.368161916732788], 'wall_100_reads': [22.941734075546265, 22.465965509414673, 22.014927864074707], 'mapping_seconds': 4.43, 'peak_gb': 13.52}
+{'stage': 'accuracy', 'tool': 'suremap', 'reads': 'w_0.01', 'total': 200000, 'mapped': 199981, 'within_100bp': 194281, 'mapped_where_suremap_maps': 199981, 'same_distance_unclipped': 199981}
+{'stage': 'others', 'tool': 'columba', 'reads': 'w_0.01', 'threads': 1, 'wall': [36.78077554702759, 36.14361619949341, 35.81477665901184], 'wall_100_reads': [46.99346923828125, 16.214189529418945, 15.444841623306274], 'mapping_seconds': 19.93, 'peak_gb': 11.52}
+{'stage': 'others', 'tool': 'columba', 'reads': 'w_0.01', 'threads': 8, 'wall': [18.64712119102478, 21.83892822265625, 20.203895807266235], 'wall_100_reads': [15.150225400924683, 15.457836866378784, 16.056947469711304], 'mapping_seconds': 4.75, 'peak_gb': 11.53}
+{'stage': 'accuracy', 'tool': 'columba', 'reads': 'w_0.01', 'total': 200000, 'mapped': 199981, 'within_100bp': 194281, 'mapped_where_suremap_maps': 199981, 'same_distance_unclipped': 199981}
+{'stage': 'others', 'tool': 'gem3', 'reads': 'w_0.01', 'threads': 1, 'wall': [30.681328535079956, 30.009947776794434, 30.298434734344482], 'wall_100_reads': [40.85899019241333, 17.387960195541382, 18.710421562194824], 'mapping_seconds': 11.59, 'peak_gb': 13.24}
+{'stage': 'others', 'tool': 'gem3', 'reads': 'w_0.01', 'threads': 8, 'wall': [20.38114857673645, 20.36191964149475, 20.28356409072876], 'wall_100_reads': [18.89173984527588, 17.355512142181396, 17.833356142044067], 'mapping_seconds': 2.53, 'peak_gb': 13.3}
+{'stage': 'accuracy', 'tool': 'gem3', 'reads': 'w_0.01', 'total': 200000, 'mapped': 199089, 'within_100bp': 193920, 'mapped_where_suremap_maps': 199070, 'same_distance_unclipped': 194283}
+FAILED (256): /root/wgfull/bin/yara_mapper ref.yara w_0.01.few.fq -t 1 -e 5 -o o.bam
+see logs/yara_w_0.01_few.log
+  File "/root/repo/bench/whole_genome.py", line 135
+    tools = {"suremap": lambda t, f: (SM(t, f, "o.sam"), "o.sam"), "columba": lambda t, f: (CO(t, f, "o.sam"), "o.sam"),
+            ^
+SyntaxError: '{' was never closed
+{'stage': 'others', 'tool': 'suremap', 'reads': 'w_0.01', 'threads': 1, 'wall': [36.81305813789368, 36.03143119812012, 35.731706380844116], 'wall_100_reads': [35.46798348426819, 23.800271034240723, 23.25360870361328], 'mapping_seconds': 12.23, 'peak_gb': 13.51}
+{'stage': 'others', 'tool': 'suremap', 'reads': 'w_0.01', 'threads': 8, 'wall': [26.95073699951172, 24.859323740005493, 25.66616678237915], 'wall_100_reads': [23.667386293411255, 23.270724296569824, 25.60254430770874], 'mapping_seconds': 2.0, 'peak_gb': 13.52}
+{'stage': 'accuracy', 'tool': 'suremap', 'reads': 'w_0.01', 'total': 200000, 'mapped': 199981, 'within_100bp': 194281, 'mapped_where_suremap_maps': 199981, 'same_distance_unclipped': 199981}
+{'stage': 'others', 'tool': 'columba', 'reads': 'w_0.01', 'threads': 1, 'wall': [37.611493825912476, 38.02390646934509, 38.44952416419983], 'wall_100_reads': [18.233469486236572, 16.364925384521484, 16.523280382156372], 'mapping_seconds': 21.5, 'peak_gb': 11.52}
+{'stage': 'others', 'tool': 'columba', 'reads': 'w_0.01', 'threads': 8, 'wall': [21.62472367286682, 20.4301118850708, 20.80466866493225], 'wall_100_reads': [15.68497610092163, 16.388141870498657, 16.344799757003784], 'mapping_seconds': 4.46, 'peak_gb': 11.53}
+{'stage': 'accuracy', 'tool': 'columba', 'reads': 'w_0.01', 'total': 200000, 'mapped': 199981, 'within_100bp': 194281, 'mapped_where_suremap_maps': 199981, 'same_distance_unclipped': 199981}
+{'stage': 'others', 'tool': 'gem3', 'reads': 'w_0.01', 'threads': 1, 'wall': [45.42643332481384, 31.986339569091797, 33.99067997932434], 'wall_100_reads': [33.43895173072815, 26.606011867523193, 18.04999613761902], 'mapping_seconds': 7.38, 'peak_gb': 13.24}
+{'stage': 'others', 'tool': 'gem3', 'reads': 'w_0.01', 'threads': 8, 'wall': [21.726194620132446, 20.185158729553223, 20.14780068397522], 'wall_100_reads': [17.566813468933105, 17.884738445281982, 18.86923575401306], 'mapping_seconds': 2.3, 'peak_gb': 13.3}
+{'stage': 'accuracy', 'tool': 'gem3', 'reads': 'w_0.01', 'total': 200000, 'mapped': 199089, 'within_100bp': 193920, 'mapped_where_suremap_maps': 199070, 'same_distance_unclipped': 194283}
+{'stage': 'others', 'tool': 'suremap', 'reads': 'w_0.03', 'threads': 1, 'wall': [43.5741183757782, 43.02683782577515, 43.13739514350891], 'wall_100_reads': [23.28874897956848, 23.73610019683838, 23.8281352519989], 'mapping_seconds': 19.4, 'peak_gb': 13.49}
+{'stage': 'others', 'tool': 'suremap', 'reads': 'w_0.03', 'threads': 8, 'wall': [26.424551963806152, 27.164275646209717, 29.902080535888672], 'wall_100_reads': [24.69386315345764, 23.10846519470215, 23.69814682006836], 'mapping_seconds': 3.47, 'peak_gb': 13.5}
+{'stage': 'accuracy', 'tool': 'suremap', 'reads': 'w_0.03', 'total': 200000, 'mapped': 183664, 'within_100bp': 178185, 'mapped_where_suremap_maps': 183664, 'same_distance_unclipped': 183664}
+{'stage': 'others', 'tool': 'columba', 'reads': 'w_0.03', 'threads': 1, 'wall': [87.30562949180603, 121.1129412651062, 88.7814347743988], 'wall_100_reads': [21.64135503768921, 46.3485746383667, 22.139214515686035], 'mapping_seconds': 66.64, 'peak_gb': 11.52}
+{'stage': 'others', 'tool': 'columba', 'reads': 'w_0.03', 'threads': 8, 'wall': [28.850588083267212, 28.071224212646484, 27.619531869888306], 'wall_100_reads': [17.566383600234985, 16.369495630264282, 16.92519521713257], 'mapping_seconds': 11.15, 'peak_gb': 11.53}
+{'stage': 'accuracy', 'tool': 'columba', 'reads': 'w_0.03', 'total': 200000, 'mapped': 183664, 'within_100bp': 178185, 'mapped_where_suremap_maps': 183664, 'same_distance_unclipped': 183664}
+{'stage': 'others', 'tool': 'gem3', 'reads': 'w_0.03', 'threads': 1, 'wall': [36.43764281272888, 36.53980875015259, 35.23742890357971], 'wall_100_reads': [19.400537490844727, 18.841840505599976, 18.70515775680542], 'mapping_seconds': 17.6, 'peak_gb': 13.24}
+{'stage': 'others', 'tool': 'gem3', 'reads': 'w_0.03', 'threads': 8, 'wall': [21.782517433166504, 23.3735613822937, 22.358445644378662], 'wall_100_reads': [19.090009212493896, 17.818392992019653, 18.36203384399414], 'mapping_seconds': 4.0, 'peak_gb': 13.3}
+{'stage': 'accuracy', 'tool': 'gem3', 'reads': 'w_0.03', 'total': 200000, 'mapped': 199365, 'within_100bp': 191183, 'mapped_where_suremap_maps': 183130, 'same_distance_unclipped': 170481}
+{'stage': 'others', 'tool': 'suremap', 'reads': 'w_0.05', 'threads': 1, 'wall': [45.766499757766724, 45.753660440444946, 46.01839804649353], 'wall_100_reads': [79.21074438095093, 23.963247776031494, 23.035481691360474], 'mapping_seconds': 21.8, 'peak_gb': 13.47}
+{'stage': 'others', 'tool': 'suremap', 'reads': 'w_0.05', 'threads': 8, 'wall': [27.299700021743774, 28.220837354660034, 26.4876389503479], 'wall_100_reads': [22.886808156967163, 22.84352970123291, 22.754783153533936], 'mapping_seconds': 4.46, 'peak_gb': 13.48}
+{'stage': 'accuracy', 'tool': 'suremap', 'reads': 'w_0.05', 'total': 200000, 'mapped': 105593, 'within_100bp': 102145, 'mapped_where_suremap_maps': 105593, 'same_distance_unclipped': 105593}
+{'stage': 'others', 'tool': 'columba', 'reads': 'w_0.05', 'threads': 1, 'wall': [117.72738552093506, 121.57560181617737, 118.21339511871338], 'wall_100_reads': [17.384878873825073, 17.29458737373352, 16.169755697250366], 'mapping_seconds': 100.92, 'peak_gb': 11.52}
+{'stage': 'others', 'tool': 'columba', 'reads': 'w_0.05', 'threads': 8, 'wall': [29.35327458381653, 29.371362686157227, 28.11550283432007], 'wall_100_reads': [16.268478870391846, 15.724903345108032, 15.665693044662476], 'mapping_seconds': 13.63, 'peak_gb': 11.53}
+{'stage': 'accuracy', 'tool': 'columba', 'reads': 'w_0.05', 'total': 200000, 'mapped': 105593, 'within_100bp': 102145, 'mapped_where_suremap_maps': 105593, 'same_distance_unclipped': 105593}
+{'stage': 'others', 'tool': 'gem3', 'reads': 'w_0.05', 'threads': 1, 'wall': [44.06145668029785, 44.97189998626709, 43.45125436782837], 'wall_100_reads': [20.842416524887085, 18.050450086593628, 19.045735120773315], 'mapping_seconds': 25.02, 'peak_gb': 13.24}
+{'stage': 'others', 'tool': 'gem3', 'reads': 'w_0.05', 'threads': 8, 'wall': [23.352787494659424, 24.34695863723755, 22.746704578399658], 'wall_100_reads': [18.358286380767822, 18.68787956237793, 17.903143405914307], 'mapping_seconds': 4.99, 'peak_gb': 13.3}
+{'stage': 'accuracy', 'tool': 'gem3', 'reads': 'w_0.05', 'total': 200000, 'mapped': 198093, 'within_100bp': 183987, 'mapped_where_suremap_maps': 105372, 'same_distance_unclipped': 95380}
+{'stage': 'others', 'tool': 'suremap', 'reads': 'real150', 'threads': 1, 'wall': [31.20414662361145, 30.65933084487915, 30.90002942085266], 'wall_100_reads': [23.268829822540283, 23.289188146591187, 23.070942163467407], 'mapping_seconds': 7.63, 'peak_gb': 13.42}
+{'stage': 'others', 'tool': 'suremap', 'reads': 'real150', 'threads': 8, 'wall': [24.224645137786865, 24.583503246307373, 25.413085222244263], 'wall_100_reads': [25.009108781814575, 24.146427154541016, 23.642489194869995], 'mapping_seconds': 0.44, 'peak_gb': 13.42}
+{'stage': 'accuracy', 'tool': 'suremap', 'reads': 'real150', 'total': 150000, 'mapped': 141747, 'mapped_where_suremap_maps': 141747, 'same_distance_unclipped': 141747}
+{'stage': 'others', 'tool': 'columba', 'reads': 'real150', 'threads': 1, 'wall': [33.25119757652283, 33.36052918434143, 33.49946355819702], 'wall_100_reads': [17.55855369567871, 15.879030704498291, 16.13505482673645], 'mapping_seconds': 17.23, 'peak_gb': 11.52}
+{'stage': 'others', 'tool': 'columba', 'reads': 'real150', 'threads': 8, 'wall': [18.846768617630005, 20.66192603111267, 18.6111741065979], 'wall_100_reads': [16.2326238155365, 15.893413066864014, 15.919903755187988], 'mapping_seconds': 2.93, 'peak_gb': 11.52}
+{'stage': 'accuracy', 'tool': 'columba', 'reads': 'real150', 'total': 150000, 'mapped': 141747, 'mapped_where_suremap_maps': 141747, 'same_distance_unclipped': 141747}
+{'stage': 'others', 'tool': 'gem3', 'reads': 'real150', 'threads': 1, 'wall': [26.24340057373047, 27.034621715545654, 25.960843324661255], 'wall_100_reads': [21.568124532699585, 17.85483980178833, 17.726911306381226], 'mapping_seconds': 8.39, 'peak_gb': 13.22}
+{'stage': 'others', 'tool': 'gem3', 'reads': 'real150', 'threads': 8, 'wall': [20.4328932762146, 21.194249391555786, 19.351505994796753], 'wall_100_reads': [18.426756858825684, 17.196683168411255, 17.526575803756714], 'mapping_seconds': 2.91, 'peak_gb': 13.28}
+{'stage': 'accuracy', 'tool': 'gem3', 'reads': 'real150', 'total': 150000, 'mapped': 149395, 'mapped_where_suremap_maps': 0, 'same_distance_unclipped': 0}
+STAGE_DONE others 2026-12-30 09:35:58

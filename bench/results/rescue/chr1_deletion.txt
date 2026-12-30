@@ -1,0 +1,14 @@
+self-similarity at 90bp shift around cluster:
+36319699 17 /45
+36319744 12 /45
+36319789 25 /45
+36319834 17 /45
+36319879 39 /45
+36319924 33 /45
+36319969 19 /45
+36320014 20 /45
+alt equals ref[-90] through cluster: False
+called haplotype window contained in 90bp-deletion haplotype: True
+junction 31-mers unique to deletion haplotype: 22
+real/locus.bam reads 707 with deletion-junction k-mers 18 ; full read matches deletion haplotype exactly: 16
+[('150M', 11), ('15S135M', 3), ('142M8S', 1), ('126M24S', 1), ('114M36S', 1), ('99M51S', 1)]

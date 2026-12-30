@@ -38,3 +38,13 @@ Files referenced by the paper (see `paper/`).
   minibwa (all reads, and mapping quality at least 20) at the validated cluster positions.
 
 Columns of the TSV files are separated by single tabs; positions are 1-based.
+- `haplotype_origin.tsv` — for each validated cluster, how many substitutions have a 31-mer of
+  the called sequence within 5 kb in GRCh38, anywhere in GRCh38, and in T2T-CHM13
+  (`haplotype_origin.py`).
+- `t2t_locus.tsv` — whether the called sequence is at the matching locus of T2T-CHM13 or only
+  elsewhere (`t2t_locus.py`).
+- `panel_haplotypes.tsv` — the same clusters against the donor's phased panel haplotypes,
+  SNVs and indels applied (`panel_haplotypes.py`).
+- `sv_overlap.txt` — structural variants the donor carries near the clusters (`sv_overlap.py`).
+- `chr1_deletion.txt` — evidence that the chr1:36,319,919 cluster is a 90 bp deletion
+  (`check_chr1_deletion.py`).
